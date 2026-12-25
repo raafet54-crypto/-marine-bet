@@ -6,8 +6,12 @@ let currentAdmin = null
 let profiles = []
 let targetDistributor = null
 
+const DEFAULT_SUPABASE_CONFIG = {
+  url: 'https://gujmjxiadqqybrvreqzn.supabase.co',
+  key: 'sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix'
+}
 const savedConfig = () => {
-  try { return JSON.parse(localStorage.getItem('marine_admin_config') || '{}') } catch { return {} }
+  try { return { ...DEFAULT_SUPABASE_CONFIG, ...JSON.parse(localStorage.getItem('marine_admin_config') || '{}') } } catch { return DEFAULT_SUPABASE_CONFIG }
 }
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const number = (value) => new Intl.NumberFormat('en-US').format(Number(value || 0))
