@@ -204,6 +204,34 @@ $('grantForm').addEventListener('submit', handleGrant)
 $('assignForm').addEventListener('submit', savePlayerAssignment)
 $('closeAssign').addEventListener('click', () => $('assignModal').classList.add('hidden'))
 $('assignModal').addEventListener('click', e => { if (e.target === $('assignModal')) $('assignModal').classList.add('hidden') })
+function openCreatePlayer() {
+  $('createPlayerForm').reset()
+  const distributors = profiles.filter(p => p.role === 'distributor' && p.is_active !== false)
+  $('newPlayerDistributor').innerHTML = '<option value="">بدون موزّع</option>' + distributors.map(d => '<option value="' + escapeHtml(d.id) + '">' + escapeHtml(d.username) + '</option>').join('')
+  showError('createPlayerError', '')
+  $('createPlayerModal').classList.remove('hidden')
+}
+$('addPlayerBtn').addEventListener('click', openCreatePlayer)
+$('closeCreatePlayer').addEventListener('click', () => $('createPlayerModal').classList.add('hidden'))
+$('createPlayerModal').addEventListener('click', e => { if (e.target === $('createPlayerModal')) $('createPlayerModal').classList.add('hidden') })
+$('createPlayerForm').addEventListener('submit', async event => {
+  event.preventDefault()
+  showError('createPlayerError', '')
+  const button = $('createPlayerForm').querySelector('button[type=submit]')
+  button.disabled = true
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-create-player', {
+      body: { username: $('newPlayerUsername').value.trim(), password: $('newPlayerPassword').value, distributor_id: $('newPlayerDistributor').value || null }
+    })
+    if (error) throw error
+    if (data?.error) throw new Error(data.error)
+    $('createPlayerModal').classList.add('hidden')
+    notify('تم إنشاء اللاعب ' + data.player.username + ' برصيد صفر.')
+    await refreshData()
+  } catch (error) {
+    showError('createPlayerError', error.message || 'تعذر إنشاء حساب اللاعب.')
+  } finally { button.disabled = false }
+})
 $('addDistributorBtn').addEventListener('click', () => {
   $('createDistributorForm').reset()
   showError('createDistributorError', '')
