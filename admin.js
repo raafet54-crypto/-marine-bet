@@ -168,6 +168,7 @@ async function loadSportsDashboard() {
   if (matchesResult.error) throw matchesResult.error
   const sports = sportsResult.data || []
   const matches = matchesResult.data || []
+  $('matchSport').innerHTML = sports.filter(s => s.active).map(s => '<option value="' + escapeHtml(s.slug) + '">' + escapeHtml(s.name) + '</option>').join('')
   const countFor = (sportId) => matches.filter(m => m.sport_id === sportId).length
   $('sportsActiveCount').textContent = number(sports.filter(s => s.active).length)
   $('sportsMatchCount').textContent = number(matches.length)
