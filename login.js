@@ -19,7 +19,22 @@ async function loadPlayers(){
   $('playersCredits').textContent=number(players.reduce((sum,p)=>sum+Number(p.demo_credits||0),0))
   $('playersBody').innerHTML=players.length?players.map(p=>'<tr><td><b>'+String(p.username||'لاعب').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b></td><td class="balance">'+number(p.demo_credits)+'</td><td><button class="row-action" data-player="'+p.id+'">منح نقاط</button></td></tr>').join(''):'<tr><td colspan="3">لا يوجد لاعبون مرتبطون بك حالياً.</td></tr>'
   document.querySelectorAll('[data-player]').forEach(btn=>btn.addEventListener('click',()=>openGrant(players.find(p=>p.id===btn.dataset.player))))
+  await loadTransferHistory(players)
 }
+async function loadTransferHistory(players=[]){
+  if(!activeSession)return
+  $('historyBody').innerHTML='<tr><td colspan="4">جارٍ تحميل السجل...</td></tr>'
+  const {data,error}=await supabase.from('wallet_transactions')
+    .select('id,user_id,amount,description,created_at')
+    .eq('actor_id',activeSession.user.id)
+    .eq('transaction_type','distributor_transfer_out')
+    .order('created_at',{ascending:false}).limit(30)
+  if(error)throw error
+  const names=new Map(players.map(p=>[p.id,p.username||'لاعب']))
+  const rows=data||[]
+  $('historyBody').innerHTML=rows.length?rows.map(t=>'<tr><td>'+new Date(t.created_at).toLocaleString('ar-TN')+'</td><td>'+escapeText(names.get(t.user_id)||'لاعب')+'</td><td class="balance">'+number(Math.abs(Number(t.amount)))+'</td><td>'+escapeText(t.description||'تحويل نقاط افتراضية')+'</td></tr>').join(''):'<tr><td colspan="4">لا توجد تحويلات مسجلة بعد.</td></tr>'
+}
+function escapeText(value){return String(value??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function openGrant(player){selectedPlayer=player;if(!player)return;$('grantPlayerName').textContent='اللاعب: '+player.username+' — الرصيد الحالي: '+number(player.demo_credits);$('playerGrantAmount').value='';showError('');$('grantPlayerModal').classList.remove('hidden')}
 async function showAccount(session) {
   activeSession=session
@@ -67,6 +82,7 @@ $('grantPlayerForm').addEventListener('submit',async event=>{
   finally{button.disabled=false}
 })
 $('refreshPlayers').addEventListener('click',()=>loadPlayers().catch(e=>toast(e.message||'تعذر التحديث')))
+$('refreshHistory').addEventListener('click',()=>loadTransferHistory().catch(e=>toast(e.message||'تعذر تحديث السجل')))
 $('closePlayerGrant').addEventListener('click',()=>$('grantPlayerModal').classList.add('hidden'))
 $('grantPlayerModal').addEventListener('click',e=>{if(e.target===$('grantPlayerModal'))$('grantPlayerModal').classList.add('hidden')})
 $('logoutBtn').addEventListener('click', async () => {
