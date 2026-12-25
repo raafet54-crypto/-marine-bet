@@ -15,3 +15,8 @@
 .market-option.selected{border-color:#28a8ff;background:#104b75}
 .slip-item b{color:#f4c45b;font-size:10px}
 @media(max-width:520px){.match-summary{grid-template-columns:1fr}.expand-markets{justify-self:stretch}.market-groups{grid-template-columns:1fr}.market-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.connection-label{font-size:10px!important;color:#f4c45b!important}
+.connected-label{font-size:10px!important;color:#62d9ae!important}
+.refresh-matches{border:1px solid #27618c;background:#0b3558;color:#b8ddf7;border-radius:7px;padding:5px 10px;font:inherit;font-size:10px}
+.panel-title{gap:10px;flex-wrap:wrap}
