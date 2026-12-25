@@ -4,19 +4,29 @@ const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 let activeSport='football',selections=[],expandedMatch=null,matchesCache=[];
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
-const sportNames={football:'كرة القدم',basketball:'كرة السلة',tennis:'التنس','ice-hockey':'هوكي الجليد',volleyball:'الكرة الطائرة',handball:'كرة اليد',esports:'الرياضات الإلكترونية'};
+let sportCatalog=[];
+const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function connectionState(message,ok=false){const el=document.querySelector('.panel-title span');if(el){el.textContent=message;el.className=ok?'connected-label':'connection-label';}}
 function shortName(name){return String(name||'').split(/\\s+/).map(x=>x[0]||'').join('').slice(0,3).toUpperCase();}
+async function loadSportsCatalog(){
+ const {data,error}=await supabase.from('sports').select('id,name,slug,active').eq('active',true).order('name');
+ if(error)throw error; sportCatalog=data||[];
+ const tabs=document.getElementById('sportTabs');
+ tabs.innerHTML=sportCatalog.map(s=>'<button class="sport-tab" role="tab" data-sport="'+esc(s.slug)+'">'+(sportIcons[s.slug]||'🏅')+' '+esc(s.name)+'</button>').join('');
+ if(!sportCatalog.some(s=>s.slug===activeSport))activeSport=sportCatalog[0]?.slug||'football';
+ tabs.querySelectorAll('.sport-tab').forEach(b=>b.addEventListener('click',()=>{activeSport=b.dataset.sport;expandedMatch=null;renderMatches();}));
+}
+
 async function loadMatches(){
  matchesEl.innerHTML='<div class="slip-empty">جارٍ تحميل المباريات من قاعدة البيانات...</div>';
+ await loadSportsCatalog();
  const {data,error}=await supabase.from('matches').select('id,competition,status,home_score,away_score,minute,starts_at,demo_mode,sports(name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),markets(id,name,market_type,active,selections(id,name,odds,active))').eq('demo_mode',true).in('status',['upcoming','live']).order('starts_at',{ascending:true});
  if(error){console.error(error);connectionState('تعذر الاتصال بقاعدة البيانات');matchesEl.innerHTML='<div class="slip-empty">تعذر تحميل المباريات. تحقق من الاتصال ثم أعد المحاولة.</div>';return;}
  matchesCache=(data||[]).filter(m=>m.sports?.slug);
  connectionState('متصل بقاعدة البيانات • '+matchesCache.length+' مباراة',true);
- const available=new Set(matchesCache.map(m=>m.sports.slug));
+ const available=new Set(sportCatalog.map(s=>s.slug));
  document.querySelectorAll('.sport-tab').forEach(b=>{b.hidden=!available.has(b.dataset.sport);});
- if(!available.has(activeSport)){activeSport=matchesCache[0]?.sports?.slug||'football';}
  renderMatches();
 }
 function renderMatches(){
@@ -41,7 +51,7 @@ function renderSlip(){
  else{slipEl.className='';slipEl.innerHTML=selections.map(s=>`<div class="slip-item"><span><b>${esc(s.market)}</b><br>${esc(s.label)}<br><small>معامل تجريبي ${s.odd.toFixed(2)}</small></span><button data-remove="${s.key}" aria-label="حذف">×</button></div>`).join('');slipEl.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{selections=selections.filter(s=>s.key!==b.dataset.remove);renderMatches();renderSlip();}));}
  document.getElementById('simulateBtn').disabled=true;
 }
-document.querySelectorAll('.sport-tab').forEach(b=>b.addEventListener('click',()=>{activeSport=b.dataset.sport;expandedMatch=null;renderMatches();}));
+
 document.getElementById('simulateBtn').addEventListener('click',()=>{document.getElementById('slipMessage').textContent='المحاكاة غير مفعّلة بعد. القسيمة للعرض فقط ولا تخصم نقاطاً.';});
 document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);
 renderSlip();loadMatches();
