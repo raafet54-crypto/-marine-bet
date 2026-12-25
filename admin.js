@@ -52,8 +52,14 @@ async function refreshData() {
   profiles = data || []
   renderStats()
   renderAccounts()
-  await loadTransactions()
-  await loadAuditLogs()
+  try { await loadTransactions() } catch (error) {
+    $('transactionsBody').innerHTML = '<tr><td colspan="5">تعذر تحميل سجل المحفظة.</td></tr>'
+    console.error('Wallet history load failed:', error)
+  }
+  try { await loadAuditLogs() } catch (error) {
+    $('auditBody').innerHTML = '<tr><td colspan="5">تعذر تحميل سجل التدقيق.</td></tr>'
+    console.error('Audit log load failed:', error)
+  }
 }
 function renderStats() {
   const distributors = profiles.filter(p => p.role === 'distributor')
@@ -306,7 +312,8 @@ $('anonKey').value = cfg.key || ''
 if (connect()) {
   supabase.auth.getSession().then(({ data }) => {
     if (data.session) verifyAndLoad(data.session).catch(e => {
-      $('loginError').textContent = e.message
+      $('loginError').textContent = 'تعذر تحميل بيانات الإدارة: ' + (e.message || 'خطأ غير معروف')
+      console.error('Admin session restore failed:', e)
       showDashboard(false)
     })
   })
