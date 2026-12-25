@@ -12,7 +12,7 @@
 <section id="setupNotice" class="notice hidden"></section>
 <section id="loginPanel" class="login-card">
 <div class="kicker">SECURE ADMIN ACCESS</div><h1>تسجيل دخول <em>الإدارة</em></h1><p>هذه الصفحة مخصصة لحساب ADMIN فقط.</p>
-<form id="loginForm"><label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label><button class="gold-btn" type="submit">دخول آمن</button><div id="loginError" class="error"></div></form>
+<form id="loginForm"><label>اسم المستخدم<input id="username" type="text" autocomplete="username" required placeholder="اسم المستخدم"></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label><button class="gold-btn" type="submit">دخول آمن</button><div id="loginError" class="error"></div></form>
 <details class="config"><summary>إعداد الاتصال بـ Supabase</summary><label>Project URL<input id="projectUrl" type="url" placeholder="https://xxxx.supabase.co"></label><label>Publishable / anon key<input id="anonKey" type="password" placeholder="sb_publishable_... أو anon key"></label><button id="saveConfig" class="outline-btn" type="button">حفظ إعدادات الاتصال على هذا الجهاز</button><small>استخدم المفتاح العام anon/publishable فقط. لا تضع service_role هنا.</small></details>
 </section>
 <section id="dashboard" class="hidden">
