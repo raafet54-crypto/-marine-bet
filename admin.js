@@ -104,8 +104,13 @@ async function handleLogin(event) {
   const button = $('loginForm').querySelector('button[type=submit]')
   button.disabled = true
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value })
+    const { data, error } = await supabase.functions.invoke('marine-username-login', {
+      body: { username: $('username').value.trim(), password: $('password').value }
+    })
     if (error) throw error
+    if (data?.error) throw new Error(data.error)
+    const { error: sessionError } = await supabase.auth.setSession(data.session)
+    if (sessionError) throw sessionError
     await verifyAndLoad(data.session)
   } catch (error) {
     showError('loginError', error.message || 'تعذر تسجيل الدخول.')
