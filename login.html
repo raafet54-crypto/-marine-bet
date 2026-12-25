@@ -31,6 +31,8 @@ body{font-family:Cairo,sans-serif;background:#071629;color:#eaf2fb}.login-card{m
   <div class="dist-heading"><h3>قائمة اللاعبين</h3><button id="refreshPlayers" class="outline-btn" type="button">تحديث</button></div>
   <div class="table-wrap"><table class="dist-table"><thead><tr><th>اسم اللاعب</th><th>الرصيد</th><th>الإجراء</th></tr></thead><tbody id="playersBody"><tr><td colspan="3">جارٍ تحميل اللاعبين...</td></tr></tbody></table></div>
   <p class="muted">يمكنك تحويل النقاط الافتراضية إلى اللاعبين المرتبطين بك فقط. لا يمكن للاعب تحويل النقاط إلى غيره.</p>
+  <div class="dist-heading"><h3>سجل التحويلات</h3><button id="refreshHistory" class="outline-btn" type="button">تحديث السجل</button></div>
+  <div class="table-wrap"><table class="dist-table"><thead><tr><th>التاريخ</th><th>اللاعب</th><th>النقاط</th><th>الوصف</th></tr></thead><tbody id="historyBody"><tr><td colspan="4">جارٍ تحميل السجل...</td></tr></tbody></table></div>
 </section>
 <button class="gold-btn" id="logoutBtn" type="button">تسجيل الخروج</button>
 <div id="grantPlayerModal" class="modal hidden"><div class="modal-card"><button class="close" id="closePlayerGrant" type="button">×</button><div class="kicker">VIRTUAL WALLET</div><h2>منح نقاط للاعب</h2><p id="grantPlayerName"></p><form id="grantPlayerForm"><label>عدد النقاط<input id="playerGrantAmount" type="number" min="1" step="1" required placeholder="مثال: 100"></label><button class="gold-btn" type="submit">تأكيد التحويل</button><div id="playerGrantError" class="error"></div></form></div></div>
