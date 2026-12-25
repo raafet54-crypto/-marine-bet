@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+window.__MARINE_ADMIN_MODULE_LOADED__ = true
 
 const $ = (id) => document.getElementById(id)
 let supabase = null
