@@ -45,7 +45,7 @@ async function verifyAndLoad(session) {
   await refreshData()
 }
 async function refreshData() {
-  $('accountsBody').innerHTML = '<tr><td colspan="5">جارٍ تحميل الحسابات...</td></tr>'
+  $('accountsBody').innerHTML = '<tr><td colspan="6">جارٍ تحميل الحسابات...</td></tr>'
   const { data, error } = await supabase.from('profiles').select('id,username,role,demo_credits,distributor_id,created_at').order('created_at', { ascending: false })
   if (error) throw error
   profiles = data || []
@@ -66,7 +66,7 @@ function renderAccounts() {
   const role = $('roleFilter').value
   const filtered = profiles.filter(p => (role === 'all' || p.role === role) && String(p.username || '').toLowerCase().includes(query))
   if (!filtered.length) {
-    $('accountsBody').innerHTML = '<tr><td colspan="5">لا توجد حسابات مطابقة.</td></tr>'
+    $('accountsBody').innerHTML = '<tr><td colspan="6">لا توجد حسابات مطابقة.</td></tr>'
     return
   }
   $('accountsBody').innerHTML = filtered.map(p => {
