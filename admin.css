@@ -21,3 +21,15 @@ button:disabled{opacity:.55;cursor:wait}
 .account-state{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px}.account-state.active{background:#123a30;color:#9ce0b9;border:1px solid #286b50}.account-state.inactive{background:#492328;color:#ffb1b1;border:1px solid #8a3c48}.deactivate-action{border-color:#8a3c48;color:#ffc0c0}.activate-action{border-color:#286b50;color:#a9ecc5}
 
 #assignDistributor{width:100%;background:#07182a;border:1px solid #294c6b;border-radius:9px;padding:12px;color:#fff;font:inherit}
+
+/* Distributor dashboard */
+.dist-dashboard{margin:22px 0;padding:20px;background:#091d31;border:1px solid var(--line);border-radius:14px}
+.dist-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.dist-heading h2,.dist-heading h3{margin:4px 0;color:#f4f7fb}
+.dist-pill{font-size:11px;color:#a8e8c4;border:1px solid #286b50;background:#123a30;border-radius:20px;padding:6px 10px}
+.dist-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.dist-stats>div{padding:15px;border:1px solid var(--line);border-radius:10px;background:#102944}
+.dist-stats small{display:block;color:var(--muted);font-size:11px}
+.dist-stats b{display:block;color:var(--gold);font-size:23px;margin-top:5px}
+.dist-table{min-width:440px}
+@media(max-width:560px){.dist-dashboard{padding:14px}.dist-heading{align-items:flex-start}.dist-stats b{font-size:19px}}
