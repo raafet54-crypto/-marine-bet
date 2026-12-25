@@ -19,3 +19,5 @@ button:disabled{opacity:.55;cursor:wait}
 @media(max-width:760px){.admin-nav{top:66px}.overview-panel{align-items:flex-start;flex-direction:column;padding:18px}.overview-panel h2{font-size:19px}.module-grid{grid-template-columns:1fr}}
 
 .account-state{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px}.account-state.active{background:#123a30;color:#9ce0b9;border:1px solid #286b50}.account-state.inactive{background:#492328;color:#ffb1b1;border:1px solid #8a3c48}.deactivate-action{border-color:#8a3c48;color:#ffc0c0}.activate-action{border-color:#286b50;color:#a9ecc5}
+
+#assignDistributor{width:100%;background:#07182a;border:1px solid #294c6b;border-radius:9px;padding:12px;color:#fff;font:inherit}
