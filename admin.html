@@ -31,5 +31,26 @@
 <div id="assignModal" class="modal hidden"><div class="modal-card"><button id="closeAssign" class="close" type="button">×</button><div class="kicker">PLAYER DISTRIBUTOR ASSIGNMENT</div><h2>ربط اللاعب بموزّع</h2><p id="assignPlayerName"></p><form id="assignForm"><label>الموزّع<select id="assignDistributor"></select></label><button class="gold-btn" type="submit">حفظ الربط</button><div id="assignError" class="error"></div></form><small>يمكن ربط الحساب بموزّع لأول مرة فقط. بعد الربط لا يمكن تغييره؛ يجب إنشاء حساب جديد للموزّع الآخر. ويبقى الحساب القديم نشطاً.</small></div></div>
 <div id="grantModal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div class="kicker">VIRTUAL CREDIT ALLOCATION</div><h2>منح رصيد للموزّع</h2><p id="grantTarget"></p><form id="grantForm"><label>عدد النقاط الافتراضية<input id="grantAmount" type="number" min="1" step="1" required placeholder="مثال: 500"></label><button class="gold-btn" type="submit">تأكيد المنح</button><div id="grantError" class="error"></div></form><small>سيُسجّل التحويل في سجل المحفظة. لا توجد أموال حقيقية.</small></div></div>
 <div id="toast" class="toast"></div>
-<script type="module" src="admin.js"></script>
+<script>
+window.addEventListener('error', function(e) {
+  var box=document.getElementById('loginError');
+  if(box) box.textContent='خطأ في تشغيل الصفحة: '+(e.message||'تعذر تحميل ملف الإدارة');
+});
+window.addEventListener('unhandledrejection', function(e) {
+  var box=document.getElementById('loginError');
+  if(box) box.textContent='خطأ في الاتصال: '+(e.reason && e.reason.message ? e.reason.message : 'تعذر تشغيل الصفحة');
+});
+document.addEventListener('DOMContentLoaded', function() {
+  var form=document.getElementById('loginForm');
+  if(form) form.addEventListener('submit', function() {
+    setTimeout(function(){
+      if(!window.__MARINE_ADMIN_MODULE_LOADED__) {
+        var box=document.getElementById('loginError');
+        if(box) box.textContent='ملف الإدارة لم يتم تحميله. تحقق من الاتصال ثم أعد فتح الصفحة.';
+      }
+    },800);
+  }, true);
+});
+</script>
+<script type="module" src="admin.js?v=diag-1"></script>
 </body></html>
