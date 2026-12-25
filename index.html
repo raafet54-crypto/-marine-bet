@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071629">
+  <meta name="description" content="MARINE BET — منصة رياضية تجريبية بمحفظة افتراضية.">
+  <title>MARINE BET | Sports Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-strip">نسخة تجريبية — بيانات المباريات والمعاملات المعروضة توضيحية وليست حقيقية</div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Marine Bet home">
+      <span class="brand-mark">⚓</span>
+      <span><b>MARINE <i>BET</i></b><small>SPORTS • DEMO</small></span>
+    </a>
+    <nav class="main-nav"><a class="active" href="#sports">الرياضة</a><a href="#live">مباشر تجريبي</a><a href="#casino">الألعاب</a></nav>
+    <div class="account">
+      <div class="wallet"><small>رصيدك الافتراضي</small><strong>0.00 <span>VND</span></strong></div>
+      <button class="login-btn" type="button" id="loginBtn">تسجيل الدخول</button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> عالم الرياضة يبدأ هنا</span>
+        <h1>عِش أجواء <em>المنافسة</em><br>مع MARINE BET</h1>
+        <p>واجهة رياضية تجريبية لاستكشاف المباريات والنتائج والقسائم الافتراضية.</p>
+        <a class="primary-btn" href="#sports">اكتشف المباريات <span>←</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-ball">⚽</div><div class="hero-anchor">⚓</div><span class="art-label">PLAY THE GAME</span></div>
+      <div class="hero-foot"><span>01 / SPORTS</span><span>MARINE BET EXPERIENCE</span></div>
+    </section>
+    <section class="quick-stats" aria-label="ملخص">
+      <div><span class="stat-icon">◉</span><span><b>12</b><small>مباراة تجريبية</small></span></div>
+      <div><span class="stat-icon">▣</span><span><b>03</b><small>رياضات</small></span></div>
+      <div><span class="stat-icon">◎</span><span><b>0.00</b><small>رصيد افتراضي</small></span></div>
+      <div class="status-note"><span class="pulse"></span> وضع المحاكاة مفعّل</div>
+    </section>
+    <section class="sports-layout" id="sports">
+      <div class="section-heading"><div><span class="eyebrow">SPORTS CENTER</span><h2>المباريات <em>والرياضة</em></h2></div><span class="demo-tag">محتوى توضيحي</span></div>
+      <div class="sport-tabs" role="tablist">
+        <button class="sport-tab active" data-sport="football">⚽ كرة القدم</button>
+        <button class="sport-tab" data-sport="basketball">🏀 كرة السلة</button>
+        <button class="sport-tab" data-sport="tennis">🎾 التنس</button>
+      </div>
+      <div class="content-grid">
+        <div class="matches-panel">
+          <div class="panel-title"><h3>مباريات مختارة</h3><span>بيانات تجريبية فقط</span></div>
+          <div id="matches" class="matches"></div>
+        </div>
+        <aside class="slip-panel">
+          <div class="slip-head"><h3>قسيمتك الافتراضية</h3><span id="selectionCount">0 اختيار</span></div>
+          <div id="slipItems" class="slip-empty">اختر نتيجة من إحدى المباريات لإضافتها هنا.</div>
+          <div class="slip-total"><span>إجمالي المعامل الافتراضي</span><b id="totalOdds">—</b></div>
+          <div class="stake-area"><label for="stake">قيمة المحاكاة</label><input id="stake" type="number" min="0" step="1" value="0"><small>الرصيد الحالي صفر. لا توجد إيداعات أو أموال حقيقية.</small></div>
+          <button id="simulateBtn" class="simulate-btn" disabled>محاكاة القسيمة</button>
+          <p id="slipMessage" class="slip-message">تُستخدم هذه القسيمة للعرض التجريبي فقط.</p>
+        </aside>
+      </div>
+    </section>
+    <section class="feature-row" id="live">
+      <div><span class="feature-icon">◉</span><h3>مركز النتائج</h3><p>مساحة مخصصة لنتائج ومحاكاة المباريات.</p></div>
+      <div id="casino"><span class="feature-icon">✦</span><h3>منطقة الألعاب</h3><p>ستُضاف ألعاب أصلية تجريبية مرتبطة بالمحفظة الافتراضية.</p></div>
+      <div><span class="feature-icon">⬡</span><h3>محفظة افتراضية</h3><p>رصيد البداية صفر، ولا توجد عمليات مالية حقيقية.</p></div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">⚓</span><span><b>MARINE <i>BET</i></b><small>SPORTS • DEMO</small></span></a><span>© MARINE BET — تجربة محاكاة افتراضية فقط</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
