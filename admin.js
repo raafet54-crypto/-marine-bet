@@ -33,7 +33,7 @@ function showDashboard(show) {
   $('logoutBtn').classList.toggle('hidden', !show)
 }
 async function verifyAndLoad(session) {
-  const { data, error } = await supabase.from('profiles').select('id,username,role,demo_credits,distributor_id,created_at').eq('id', session.user.id).single()
+  const { data, error } = await supabase.from('profiles').select('id,username,role,demo_credits,distributor_id,created_at,is_active').eq('id', session.user.id).single()
   if (error || !data || data.role !== 'admin') {
     await supabase.auth.signOut()
     showDashboard(false)
@@ -72,10 +72,27 @@ function renderAccounts() {
   $('accountsBody').innerHTML = filtered.map(p => {
     const distributor = profiles.find(d => d.id === p.distributor_id)
     const roleLabel = p.role === 'admin' ? 'مدير' : p.role === 'distributor' ? 'موزّع' : 'لاعب'
-    const action = p.role === 'distributor' ? '<button class="row-action" data-grant="' + escapeHtml(p.id) + '">منح رصيد</button>' : '—'
-    return '<tr><td><b>' + escapeHtml(p.username || 'بدون اسم') + '</b></td><td><span class="role ' + escapeHtml(p.role) + '">' + roleLabel + '</span></td><td class="balance">' + number(p.demo_credits) + '</td><td>' + escapeHtml(distributor?.username || (p.role === 'user' ? 'غير مرتبط' : '—')) + '</td><td>' + action + '</td></tr>'
+    const grantAction = p.role === 'distributor' ? '<button class="row-action" data-grant="' + escapeHtml(p.id) + '">منح رصيد</button>' : ''
+    const statusAction = p.role !== 'admin' ? '<button class="row-action ' + (p.is_active === false ? 'activate-action' : 'deactivate-action') + '" data-status="' + escapeHtml(p.id) + '" data-active="' + (p.is_active === false ? 'true' : 'false') + '">' + (p.is_active === false ? 'تفعيل' : 'إيقاف') + '</button>' : '—'
+    return '<tr><td><b>' + escapeHtml(p.username || 'بدون اسم') + '</b></td><td><span class="role ' + escapeHtml(p.role) + '">' + roleLabel + '</span></td><td><span class="account-state ' + (p.is_active === false ? 'inactive' : 'active') + '">' + (p.is_active === false ? 'موقوف' : 'نشط') + '</span></td><td class="balance">' + number(p.demo_credits) + '</td><td>' + escapeHtml(distributor?.username || (p.role === 'user' ? 'غير مرتبط' : '—')) + '</td><td>' + grantAction + ' ' + statusAction + '</td></tr>'
   }).join('')
   document.querySelectorAll('[data-grant]').forEach(button => button.addEventListener('click', () => openGrant(button.dataset.grant)))
+  document.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', () => setAccountStatus(button.dataset.status, button.dataset.active === 'true', button)))
+}
+async function setAccountStatus(userId, isActive, button) {
+  const action = isActive ? 'تفعيل' : 'إيقاف'
+  if (!confirm('هل تريد ' + action + ' هذا الحساب؟')) return
+  button.disabled = true
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-set-account-status', { body: { user_id: userId, is_active: isActive } })
+    if (error) throw error
+    if (data?.error) throw new Error(data.error)
+    notify('تم ' + action + ' الحساب ' + (data.username || '') + '.')
+    await refreshData()
+  } catch (error) {
+    notify(error.message || 'تعذر تحديث حالة الحساب.')
+    button.disabled = false
+  }
 }
 async function loadTransactions() {
   const { data, error } = await supabase.from('wallet_transactions').select('id,user_id,actor_id,amount,transaction_type,description,created_at').order('created_at', { ascending: false }).limit(20)
