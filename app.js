@@ -3,7 +3,7 @@ const SUPABASE_URL='https://gujmjxiadqqybrvreqzn.supabase.co';
 const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={};
+let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},activeDay='today',favoritesOnly=false,favorites=new Set();
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -51,7 +51,7 @@ function getMarkets(match){
  });
 }
 function renderMatches(){
- const list=matchesCache.filter(m=>m.sports?.slug===activeSport);
+ const list=matchesCache.filter(m=>{if(m.sports?.slug!==activeSport)return false;if(favoritesOnly&&!favorites.has(String(m.id)))return false;const d=new Date(m.starts_at||0),now=new Date();if(activeDay==='today'&&m.starts_at&&d.toDateString()!==now.toDateString())return false;if(activeDay==='tomorrow'){const t=new Date(now);t.setDate(t.getDate()+1);if(m.starts_at&&d.toDateString()!==t.toDateString())return false;}if(activeDay==='week'&&m.starts_at&&d>new Date(Date.now()+7*86400000))return false;return true;});
  if(!list.some(m=>String(m.id)===String(expandedMatch)))expandedMatch=list[0]?String(list[0].id):null;
  document.querySelectorAll('.sport-tab').forEach(b=>b.classList.toggle('active',b.dataset.sport===activeSport));
  if(!list.length){matchesEl.innerHTML='<div class="slip-empty">لا توجد مباريات متاحة لهذه الرياضة حالياً.</div>';return;}
@@ -68,7 +68,7 @@ function renderMatches(){
      <span class="versus">${isLive?esc(m.home_score)+' - '+esc(m.away_score):'VS'}</span>
      <div class="team"><span class="team-badge">${esc(shortName(m.away?.name))}</span>${esc(m.away?.name||'الفريق الثاني')}</div>
     </div>
-    <button class="expand-markets" data-expand="${m.id}">${expandedMatch===String(m.id)?'إخفاء الأسواق':marketLabel}　⌄</button>
+    <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>\n    <button class="expand-markets" data-expand="${m.id}">${expandedMatch===String(m.id)?'إخفاء الأسواق':marketLabel}　⌄</button>
    </div>
    ${expandedMatch===String(m.id)?(markets.length?`<div class="market-groups">${markets.map(g=>`
     <section class="market-group">
@@ -85,7 +85,7 @@ function renderMatches(){
     </section>`).join('')}</div>`:'<div class="slip-empty">لا توجد أسواق جاهزة لهذه المباراة بعد.</div>') : ''}
   </article>`;
  }).join('');
- matchesEl.querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{expandedMatch=expandedMatch===String(b.dataset.expand)?null:String(b.dataset.expand);renderMatches();}));
+ matchesEl.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{const id=String(b.dataset.favorite);favorites.has(id)?favorites.delete(id):favorites.add(id);renderMatches();}));\n matchesEl.querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{expandedMatch=expandedMatch===String(b.dataset.expand)?null:String(b.dataset.expand);renderMatches();}));
  matchesEl.querySelectorAll('[data-selection]').forEach(b=>b.addEventListener('click',()=>toggleSelection(b.dataset.selection,b.dataset.match,b.dataset.market,b.dataset.label,b.dataset.odd)));
 }
 function toggleSelection(key,id,market,label,odd){
@@ -100,5 +100,5 @@ function renderSlip(){
  document.getElementById('simulateBtn').disabled=true;
 }
 document.getElementById('simulateBtn').addEventListener('click',()=>{document.getElementById('slipMessage').textContent='المحاكاة غير مفعّلة بعد. القسيمة للعرض فقط ولا تخصم نقاطاً.';});
-document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);
+document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);\ndocument.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));\ndocument.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
 renderSlip();loadMatches();
