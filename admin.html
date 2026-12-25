@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071629"><title>MARINE BET | الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="admin-top"><a class="brand" href="index.html"><span class="mark">⚓</span><span><b>MARINE <i>BET</i></b><small>ADMIN CONTROL</small></span></a><div class="top-right"><span id="adminIdentity">لوحة الإدارة</span><button id="logoutBtn" class="ghost hidden">تسجيل الخروج</button></div></header>
+<main class="wrap">
+<section id="setupNotice" class="notice hidden"></section>
+<section id="loginPanel" class="login-card">
+<div class="kicker">SECURE ADMIN ACCESS</div><h1>تسجيل دخول <em>الإدارة</em></h1><p>هذه الصفحة مخصصة لحساب ADMIN فقط.</p>
+<form id="loginForm"><label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label><button class="gold-btn" type="submit">دخول آمن</button><div id="loginError" class="error"></div></form>
+<details class="config"><summary>إعداد الاتصال بـ Supabase</summary><label>Project URL<input id="projectUrl" type="url" placeholder="https://xxxx.supabase.co"></label><label>Publishable / anon key<input id="anonKey" type="password" placeholder="sb_publishable_... أو anon key"></label><button id="saveConfig" class="outline-btn" type="button">حفظ إعدادات الاتصال على هذا الجهاز</button><small>استخدم المفتاح العام anon/publishable فقط. لا تضع service_role هنا.</small></details>
+</section>
+<section id="dashboard" class="hidden">
+<div class="welcome"><div><div class="kicker">CONTROL CENTER</div><h1>لوحة <em>الإدارة</em></h1><p>إدارة الحسابات والأرصدة الافتراضية في MARINE BET.</p></div><span class="safe-pill">● وضع تجريبي</span></div>
+<div class="stats"><article><small>إجمالي الحسابات</small><b id="totalAccounts">—</b></article><article><small>الموزعون</small><b id="totalDistributors">—</b></article><article><small>اللاعبون</small><b id="totalPlayers">—</b></article><article><small>مجموع أرصدة الموزعين</small><b id="totalCredits">—</b></article></div>
+<div class="section-head"><div><h2>إدارة الحسابات</h2><p>عرض المستخدمين ومتابعة الرصيد والارتباط بالموزّع.</p></div><button id="refreshBtn" class="outline-btn">تحديث البيانات ↻</button></div>
+<div class="toolbar"><input id="searchInput" placeholder="ابحث باسم المستخدم..."><select id="roleFilter"><option value="all">كل الأدوار</option><option value="distributor">الموزعون</option><option value="user">اللاعبون</option><option value="admin">المديرون</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>اسم المستخدم</th><th>الدور</th><th>الرصيد الافتراضي</th><th>الموزّع التابع له</th><th>الإجراء</th></tr></thead><tbody id="accountsBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+<div class="section-head history-head"><div><h2>سجل المحفظة</h2><p>آخر الحركات المسجلة في النظام.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الحساب</th><th>نوع الحركة</th><th>القيمة</th><th>المنفّذ</th></tr></thead><tbody id="transactionsBody"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
+</section>
+</main>
+<div id="grantModal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div class="kicker">VIRTUAL CREDIT ALLOCATION</div><h2>منح رصيد للموزّع</h2><p id="grantTarget"></p><form id="grantForm"><label>عدد النقاط الافتراضية<input id="grantAmount" type="number" min="1" step="1" required placeholder="مثال: 500"></label><button class="gold-btn" type="submit">تأكيد المنح</button><div id="grantError" class="error"></div></form><small>سيُسجّل التحويل في سجل المحفظة. لا توجد أموال حقيقية.</small></div></div>
+<div id="toast" class="toast"></div>
+<script type="module" src="admin.js"></script>
+</body></html>
