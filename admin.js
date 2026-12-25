@@ -74,7 +74,7 @@ function renderAccounts() {
     const distributor = profiles.find(d => d.id === p.distributor_id)
     const roleLabel = p.role === 'admin' ? 'مدير' : p.role === 'distributor' ? 'موزّع' : 'لاعب'
     const grantAction = p.role === 'distributor' ? '<button class="row-action" data-grant="' + escapeHtml(p.id) + '">منح رصيد</button>' : ''
-    const assignAction = p.role === 'user' ? '<button class="row-action" data-assign="' + escapeHtml(p.id) + '">ربط موزّع</button>' : ''
+    const assignAction = p.role === 'user' && !p.distributor_id ? '<button class="row-action" data-assign="' + escapeHtml(p.id) + '">ربط أولي</button>' : ''
     const statusAction = p.role !== 'admin' ? '<button class="row-action ' + (p.is_active === false ? 'activate-action' : 'deactivate-action') + '" data-status="' + escapeHtml(p.id) + '" data-active="' + (p.is_active === false ? 'true' : 'false') + '">' + (p.is_active === false ? 'تفعيل' : 'إيقاف') + '</button>' : '—'
     return '<tr><td><b>' + escapeHtml(p.username || 'بدون اسم') + '</b></td><td><span class="role ' + escapeHtml(p.role) + '">' + roleLabel + '</span></td><td><span class="account-state ' + (p.is_active === false ? 'inactive' : 'active') + '">' + (p.is_active === false ? 'موقوف' : 'نشط') + '</span></td><td class="balance">' + number(p.demo_credits) + '</td><td>' + escapeHtml(distributor?.username || (p.role === 'user' ? 'غير مرتبط' : '—')) + '</td><td>' + grantAction + ' ' + assignAction + ' ' + statusAction + '</td></tr>'
   }).join('')
@@ -87,20 +87,20 @@ function openAssign(playerId) {
   if (!targetPlayer) return
   $('assignPlayerName').textContent = 'اللاعب: ' + targetPlayer.username
   const distributors = profiles.filter(p => p.role === 'distributor' && p.is_active !== false)
-  $('assignDistributor').innerHTML = '<option value="">بدون موزّع</option>' + distributors.map(d => '<option value="' + escapeHtml(d.id) + '">' + escapeHtml(d.username) + '</option>').join('')
-  $('assignDistributor').value = targetPlayer.distributor_id || ''
+  $('assignDistributor').innerHTML = distributors.map(d => '<option value="' + escapeHtml(d.id) + '">' + escapeHtml(d.username) + '</option>').join('')
+  $('assignDistributor').value = distributors[0]?.id || ''
   showError('assignError', '')
   $('assignModal').classList.remove('hidden')
 }
 async function savePlayerAssignment(event) {
   event.preventDefault()
-  if (!targetPlayer) return
+  if (!targetPlayer || targetPlayer.distributor_id) return
   const button = $('assignForm').querySelector('button[type=submit]')
   button.disabled = true
   showError('assignError', '')
   try {
     const { data, error } = await supabase.functions.invoke('admin-assign-player-distributor', {
-      body: { player_id: targetPlayer.id, distributor_id: $('assignDistributor').value || null }
+      body: { player_id: targetPlayer.id, distributor_id: $('assignDistributor').value }
     })
     if (error) throw error
     if (data?.error) throw new Error(data.error)
