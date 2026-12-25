@@ -147,6 +147,39 @@ $('saveConfig').addEventListener('click', () => {
 })
 $('loginForm').addEventListener('submit', handleLogin)
 $('grantForm').addEventListener('submit', handleGrant)
+$('addDistributorBtn').addEventListener('click', () => {
+  $('createDistributorForm').reset()
+  showError('createDistributorError', '')
+  $('createDistributorModal').classList.remove('hidden')
+})
+$('closeCreateDistributor').addEventListener('click', () => $('createDistributorModal').classList.add('hidden'))
+$('createDistributorModal').addEventListener('click', e => {
+  if (e.target === $('createDistributorModal')) $('createDistributorModal').classList.add('hidden')
+})
+$('createDistributorForm').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  showError('createDistributorError', '')
+  const button = $('createDistributorForm').querySelector('button[type=submit]')
+  button.disabled = true
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-create-distributor', {
+      body: {
+        username: $('newDistributorUsername').value.trim(),
+        email: $('newDistributorEmail').value.trim(),
+        password: $('newDistributorPassword').value
+      }
+    })
+    if (error) throw error
+    if (data?.error) throw new Error(data.error)
+    $('createDistributorModal').classList.add('hidden')
+    notify('تم إنشاء الموزّع ' + data.distributor.username + ' برصيد صفر.')
+    await refreshData()
+  } catch (error) {
+    showError('createDistributorError', error.message || 'تعذر إنشاء حساب الموزّع.')
+  } finally {
+    button.disabled = false
+  }
+})
 $('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))
 $('searchInput').addEventListener('input', renderAccounts)
 $('roleFilter').addEventListener('change', renderAccounts)
