@@ -68,7 +68,7 @@ function renderMatches(){
      <span class="versus">${isLive?esc(m.home_score)+' - '+esc(m.away_score):'VS'}</span>
      <div class="team"><span class="team-badge">${esc(shortName(m.away?.name))}</span>${esc(m.away?.name||'الفريق الثاني')}</div>
     </div>
-    <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>\n    <button class="expand-markets" data-expand="${m.id}">${expandedMatch===String(m.id)?'إخفاء الأسواق':marketLabel}　⌄</button>
+    <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>\n    <div class="quick-market-row">${(markets.find(g=>/1x2|winner|moneyline/i.test((g.market_type||"")+" "+g.name))?.selections||[]).slice(0,3).map(s=>`<button class="quick-odd" data-selection="${esc(s.id)}" data-match="${m.id}" data-market="1X2" data-label="${esc(s.name)}" data-odd="${esc(s.odds)}"><span>${esc(s.name)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`).join("")}</div>\n    <button class="expand-markets" data-expand="${m.id}">${expandedMatch===String(m.id)?'إخفاء الأسواق':marketLabel}　⌄</button>
    </div>
    ${expandedMatch===String(m.id)?(markets.length?`<div class="market-groups">${markets.map(g=>`
     <section class="market-group">
