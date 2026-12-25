@@ -52,7 +52,7 @@ async function refreshData() {
   profiles = data || []
   renderStats()
   renderAccounts()
-  await loadTransactions()
+  await loadTransactions()\n  await loadAuditLogs()
 }
 function renderStats() {
   const distributors = profiles.filter(p => p.role === 'distributor')
@@ -125,6 +125,33 @@ async function setAccountStatus(userId, isActive, button) {
     notify(error.message || 'تعذر تحديث حالة الحساب.')
     button.disabled = false
   }
+}
+async function loadAuditLogs() {
+  $('auditBody').innerHTML = '<tr><td colspan="5">جارٍ تحميل سجل التدقيق...</td></tr>'
+  const { data, error } = await supabase.from('admin_audit_logs')
+    .select('id,actor_id,action,target_user_id,target_username,details,created_at')
+    .order('created_at', { ascending: false }).limit(50)
+  if (error) {
+    $('auditBody').innerHTML = '<tr><td colspan="5">تعذر تحميل السجل: ' + escapeHtml(error.message) + '</td></tr>'
+    return
+  }
+  const names = new Map(profiles.map(p => [p.id, p.username || p.id]))
+  const labels = {
+    'account.player_created':'إنشاء لاعب',
+    'account.distributor_created':'إنشاء موزّع',
+    'account.player_assigned':'ربط لاعب بموزّع',
+    'account.activated':'تفعيل حساب',
+    'account.deactivated':'إيقاف حساب',
+    'wallet.admin_grant':'منح نقاط للموزّع'
+  }
+  $('auditBody').innerHTML = (data || []).length ? data.map(row => {
+    const details = row.details || {}
+    const summary = details.distributor_username ? 'الموزّع: ' + details.distributor_username
+      : details.amount ? 'النقاط: ' + number(details.amount)
+      : details.role ? 'الدور: ' + (details.role === 'user' ? 'لاعب' : details.role === 'distributor' ? 'موزّع' : details.role)
+      : details.initial_balance === 0 ? 'الرصيد الابتدائي: 0' : '—'
+    return '<tr><td>' + escapeHtml(new Date(row.created_at).toLocaleString('ar-TN')) + '</td><td>' + escapeHtml(names.get(row.actor_id) || 'ADMIN') + '</td><td>' + escapeHtml(labels[row.action] || row.action) + '</td><td>' + escapeHtml(row.target_username || '—') + '</td><td>' + escapeHtml(summary) + '</td></tr>'
+  }).join('') : '<tr><td colspan="5">لا توجد عمليات تدقيق مسجلة بعد.</td></tr>'
 }
 async function loadTransactions() {
   const { data, error } = await supabase.from('wallet_transactions').select('id,user_id,actor_id,amount,transaction_type,description,created_at').order('created_at', { ascending: false }).limit(20)
@@ -264,7 +291,7 @@ $('createDistributorForm').addEventListener('submit', async (event) => {
     button.disabled = false
   }
 })
-$('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))
+$('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))\n$('refreshAuditBtn').addEventListener('click', () => loadAuditLogs().then(() => notify('تم تحديث سجل التدقيق.')).catch(e => notify(e.message)))
 $('searchInput').addEventListener('input', renderAccounts)
 $('roleFilter').addEventListener('change', renderAccounts)
 $('closeModal').addEventListener('click', () => $('grantModal').classList.add('hidden'))
