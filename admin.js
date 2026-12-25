@@ -138,7 +138,28 @@ async function setAccountStatus(userId, isActive, button) {
     button.disabled = false
   }
 }
+
+async function loadManagedMatches() {
+ const body=$('managedMatchesBody'); if(!body)return;
+ body.innerHTML='<tr><td colspan="5">جارٍ تحميل المباريات...</td></tr>';
+ const {data,error}=await supabase.from('matches').select('id,status,competition,starts_at,sports(name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),markets(id,name,market_type,active,selections(id,name,odds,active))').eq('demo_mode',true).order('starts_at',{ascending:true}).limit(100);
+ if(error)throw error;
+ body.innerHTML=(data||[]).length?data.map(m=>'<tr><td>'+escapeHtml(m.home?.name||'—')+' × '+escapeHtml(m.away?.name||'—')+'<small class="match-subtitle">'+escapeHtml(m.competition||'')+'</small></td><td>'+escapeHtml(m.sports?.name||'')+'</td><td>'+escapeHtml(m.status)+'</td><td>'+number((m.markets||[]).length)+'</td><td><button class="row-action" data-odds="'+m.id+'">إدارة الاحتمالات</button> <select data-status="'+m.id+'" class="status-select"><option value="upcoming" '+(m.status==='upcoming'?'selected':'')+'>قادمة</option><option value="live" '+(m.status==='live'?'selected':'')+'>مباشر تجريبي</option><option value="finished" '+(m.status==='finished'?'selected':'')+'>منتهية</option><option value="cancelled" '+(m.status==='cancelled'?'selected':'')+'>ملغاة</option></select></td></tr>').join(''):'<tr><td colspan="5">لا توجد مباريات تجريبية.</td></tr>';
+ body.querySelectorAll('[data-odds]').forEach(b=>b.addEventListener('click',()=>showManagedOdds(Number(b.dataset.odds),data)));
+ body.querySelectorAll('[data-status]').forEach(s=>s.addEventListener('change',async()=>{s.disabled=true;try{const {error}=await supabase.rpc('admin_set_demo_match_status',{p_match_id:Number(s.dataset.status),p_status:s.value});if(error)throw error;notify('تم تحديث حالة المباراة.');await loadManagedMatches();await loadSportsDashboard();}catch(e){notify(e.message||'تعذر تحديث الحالة.');s.disabled=false;}}));
+}
+function showManagedOdds(matchId,matches){
+ const m=matches.find(x=>x.id===matchId);if(!m)return;
+ $('managedOddsPanel').innerHTML='<h4>'+escapeHtml(m.home?.name)+' × '+escapeHtml(m.away?.name)+'</h4>'+(m.markets||[]).map(g=>'<section class="managed-market"><b>'+escapeHtml(g.name)+'</b>'+(g.selections||[]).map(s=>'<div class="managed-selection"><span>'+escapeHtml(s.name)+'</span><input type="number" min="1.01" max="1000" step="0.01" value="'+Number(s.odds).toFixed(2)+'" data-odd-input="'+s.id+'"><label><input type="checkbox" data-odd-active="'+s.id+'" '+(s.active?'checked':'')+'> نشط</label><button class="row-action" data-save-odd="'+s.id+'">حفظ</button></div>').join('')+'</section>').join('');
+ $('managedOddsPanel').querySelectorAll('[data-save-odd]').forEach(b=>b.addEventListener('click',async()=>{const id=b.dataset.saveOdd,odds=Number($('managedOddsPanel').querySelector('[data-odd-input="'+id+'"]').value),active=$('managedOddsPanel').querySelector('[data-odd-active="'+id+'"]').checked;b.disabled=true;try{const {error}=await supabase.rpc('admin_update_demo_selection',{p_selection_id:Number(id),p_odds:odds,p_active:active});if(error)throw error;notify('تم حفظ الاحتمال.');await loadManagedMatches();}catch(e){notify(e.message||'تعذر حفظ الاحتمال.');b.disabled=false;}}));
+}
+$('createMatchForm').addEventListener('submit',async e=>{
+ e.preventDefault();const b=$('createMatchForm').querySelector('button[type=submit]');b.disabled=true;$('matchFormMessage').textContent='جارٍ إنشاء المباراة...';
+ try{const starts=$('matchStartsAt').value?new Date($('matchStartsAt').value).toISOString():null;const {data,error}=await supabase.rpc('admin_create_demo_match',{p_sport_slug:$('matchSport').value,p_home_team:$('matchHome').value.trim(),p_away_team:$('matchAway').value.trim(),p_competition:$('matchCompetition').value.trim(),p_starts_at:starts});if(error)throw error;$('createMatchForm').reset();$('matchFormMessage').textContent='تم إنشاء المباراة والأسواق التجريبية. رقم المباراة: '+data;notify('تمت إضافة المباراة بنجاح.');await loadManagedMatches();await loadSportsDashboard();}catch(err){$('matchFormMessage').textContent=err.message||'تعذر إنشاء المباراة.';}finally{b.disabled=false;}
+});
+
 async function loadSportsDashboard() {
+  await loadManagedMatches();
   const [sportsResult, matchesResult] = await Promise.all([
     supabase.from('sports').select('id,name,slug,active').order('id'),
     supabase.from('matches').select('id,sport_id,status')
