@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="admin.css">
 <style>
 body{font-family:Cairo,sans-serif;background:#071629;color:#eaf2fb}.login-card{max-width:520px;margin:8vh auto;padding:30px;background:#102b45;border:1px solid #315574;border-radius:22px}.login-card h1 em{color:#e7bf58}.login-card label{display:block;margin:18px 0}.login-card input{width:100%;box-sizing:border-box;margin-top:8px;padding:16px;border-radius:12px;background:#071a2b;border:1px solid #315574;color:#fff;font:inherit}.gold-btn{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#c79b37,#f3d276);font:800 17px Cairo;cursor:pointer}.notice{margin-top:15px}.account-info{margin-top:22px;padding:18px;border-radius:14px;background:#071a2b}.account-info p{margin:8px 0}.muted{color:#9fb3c8}.error{color:#ff9a9a;margin-top:12px}
+.player-dashboard{margin-top:24px;padding:22px;border-radius:18px;background:#071a2b;border:1px solid #315574}.player-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.player-heading h2{margin:6px 0 14px}.player-balance{margin:16px 0;padding:20px;border-radius:14px;background:linear-gradient(135deg,#102b45,#071a2b);border:1px solid #315574}.player-balance small{display:block;color:#9fb3c8}.player-balance strong{display:block;margin-top:8px;color:#e7bf58;font-size:32px}.player-note{color:#9fb3c8;line-height:1.9}.player-table{width:100%;border-collapse:collapse;min-width:420px}.player-table th,.player-table td{padding:14px 12px;border-bottom:1px solid #203b54;text-align:right}.player-table th{color:#a9bfd3;background:#102b45}.player-table .incoming{color:#7fe0b0;font-weight:800}.player-dashboard .table-wrap{overflow-x:auto;border:1px solid #315574;border-radius:14px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -33,6 +34,13 @@ body{font-family:Cairo,sans-serif;background:#071629;color:#eaf2fb}.login-card{m
   <p class="muted">يمكنك تحويل النقاط الافتراضية إلى اللاعبين المرتبطين بك فقط. لا يمكن للاعب تحويل النقاط إلى غيره.</p>
   <div class="dist-heading"><h3>سجل التحويلات</h3><button id="refreshHistory" class="outline-btn" type="button">تحديث السجل</button></div>
   <div class="table-wrap"><table class="dist-table"><thead><tr><th>التاريخ</th><th>اللاعب</th><th>النقاط</th><th>الوصف</th></tr></thead><tbody id="historyBody"><tr><td colspan="4">جارٍ تحميل السجل...</td></tr></tbody></table></div>
+</section>
+<section id="playerDashboard" class="player-dashboard hidden">
+<div class="player-heading"><div><div class="kicker">PLAYER WALLET</div><h2>محفظتي</h2></div><span class="dist-pill">حساب لاعب</span></div>
+<div class="player-balance"><small>رصيدك الافتراضي الحالي</small><strong id="playerBalance">0</strong></div>
+<p class="player-note">يمكنك متابعة رصيدك والنقاط التي استلمتها من الموزّع. حساب اللاعب مخصّص للاستقبال فقط ولا يتيح تحويل النقاط إلى مستخدمين آخرين.</p>
+<div class="player-heading"><h3>سجل النقاط المستلمة</h3><button id="refreshPlayerHistory" class="outline-btn" type="button">تحديث السجل</button></div>
+<div class="table-wrap"><table class="player-table"><thead><tr><th>التاريخ</th><th>النقاط المستلمة</th><th>التفاصيل</th></tr></thead><tbody id="playerHistoryBody"><tr><td colspan="3">جارٍ تحميل السجل...</td></tr></tbody></table></div>
 </section>
 <button class="gold-btn" id="logoutBtn" type="button">تسجيل الخروج</button>
 <div id="grantPlayerModal" class="modal hidden"><div class="modal-card"><button class="close" id="closePlayerGrant" type="button">×</button><div class="kicker">VIRTUAL WALLET</div><h2>منح نقاط للاعب</h2><p id="grantPlayerName"></p><form id="grantPlayerForm"><label>عدد النقاط<input id="playerGrantAmount" type="number" min="1" step="1" required placeholder="مثال: 100"></label><button class="gold-btn" type="submit">تأكيد التحويل</button><div id="playerGrantError" class="error"></div></form></div></div>
