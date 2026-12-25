@@ -52,7 +52,8 @@ async function refreshData() {
   profiles = data || []
   renderStats()
   renderAccounts()
-  await loadTransactions()\n  await loadAuditLogs()
+  await loadTransactions()
+  await loadAuditLogs()
 }
 function renderStats() {
   const distributors = profiles.filter(p => p.role === 'distributor')
@@ -291,7 +292,8 @@ $('createDistributorForm').addEventListener('submit', async (event) => {
     button.disabled = false
   }
 })
-$('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))\n$('refreshAuditBtn').addEventListener('click', () => loadAuditLogs().then(() => notify('تم تحديث سجل التدقيق.')).catch(e => notify(e.message)))
+$('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))
+$('refreshAuditBtn').addEventListener('click', () => loadAuditLogs().then(() => notify('تم تحديث سجل التدقيق.')).catch(e => notify(e.message)))
 $('searchInput').addEventListener('input', renderAccounts)
 $('roleFilter').addEventListener('change', renderAccounts)
 $('closeModal').addEventListener('click', () => $('grantModal').classList.add('hidden'))
