@@ -61,6 +61,10 @@ async function refreshData() {
     $('auditBody').innerHTML = '<tr><td colspan="5">تعذر تحميل سجل التدقيق.</td></tr>'
     console.error('Audit log load failed:', error)
   }
+  try { await loadSportsDashboard() } catch (error) {
+    $('sportsBody').innerHTML = '<tr><td colspan="3">تعذر تحميل بيانات الرياضة.</td></tr>'
+    console.error('Sports dashboard load failed:', error)
+  }
 }
 function renderStats() {
   const distributors = profiles.filter(p => p.role === 'distributor')
@@ -133,6 +137,25 @@ async function setAccountStatus(userId, isActive, button) {
     notify(error.message || 'تعذر تحديث حالة الحساب.')
     button.disabled = false
   }
+}
+async function loadSportsDashboard() {
+  const [sportsResult, matchesResult] = await Promise.all([
+    supabase.from('sports').select('id,name,slug,active').order('id'),
+    supabase.from('matches').select('id,sport_id,status')
+  ])
+  if (sportsResult.error) throw sportsResult.error
+  if (matchesResult.error) throw matchesResult.error
+  const sports = sportsResult.data || []
+  const matches = matchesResult.data || []
+  const countFor = (sportId) => matches.filter(m => m.sport_id === sportId).length
+  $('sportsActiveCount').textContent = number(sports.filter(s => s.active).length)
+  $('sportsMatchCount').textContent = number(matches.length)
+  $('sportsUpcomingCount').textContent = number(matches.filter(m => m.status === 'upcoming').length)
+  $('sportsLiveCount').textContent = number(matches.filter(m => m.status === 'live').length)
+  $('sportsBody').innerHTML = sports.length ? sports.map(s => {
+    const names = {football:'كرة القدم',basketball:'كرة السلة',tennis:'التنس',volleyball:'الكرة الطائرة',handball:'كرة اليد','ice-hockey':'هوكي الجليد',esports:'الرياضات الإلكترونية'}
+    return '<tr><td>' + escapeHtml(names[s.slug] || s.name) + '</td><td><span class="status-pill ' + (s.active ? 'active' : 'inactive') + '">' + (s.active ? 'نشطة' : 'متوقفة') + '</span></td><td>' + number(countFor(s.id)) + '</td></tr>'
+  }).join('') : '<tr><td colspan="3">لا توجد رياضات مسجلة.</td></tr>'
 }
 async function loadAuditLogs() {
   $('auditBody').innerHTML = '<tr><td colspan="5">جارٍ تحميل سجل التدقيق...</td></tr>'
@@ -301,6 +324,7 @@ $('createDistributorForm').addEventListener('submit', async (event) => {
 })
 $('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))
 $('refreshAuditBtn').addEventListener('click', () => loadAuditLogs().then(() => notify('تم تحديث سجل التدقيق.')).catch(e => notify(e.message)))
+$('refreshSportsBtn').addEventListener('click', () => loadSportsDashboard().then(() => notify('تم تحديث بيانات الرياضة.')).catch(e => notify(e.message)))
 $('searchInput').addEventListener('input', renderAccounts)
 $('roleFilter').addEventListener('change', renderAccounts)
 $('closeModal').addEventListener('click', () => $('grantModal').classList.add('hidden'))
