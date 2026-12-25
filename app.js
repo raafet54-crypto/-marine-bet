@@ -68,7 +68,9 @@ function renderMatches(){
      <span class="versus">${isLive?esc(m.home_score)+' - '+esc(m.away_score):'VS'}</span>
      <div class="team"><span class="team-badge">${esc(shortName(m.away?.name))}</span>${esc(m.away?.name||'الفريق الثاني')}</div>
     </div>
-    <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>\n    <div class="quick-market-row">${(markets.find(g=>/1x2|winner|moneyline/i.test((g.market_type||"")+" "+g.name))?.selections||[]).slice(0,3).map(s=>`<button class="quick-odd" data-selection="${esc(s.id)}" data-match="${m.id}" data-market="1X2" data-label="${esc(s.name)}" data-odd="${esc(s.odds)}"><span>${esc(s.name)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`).join("")}</div>\n    <button class="expand-markets" data-expand="${m.id}">${expandedMatch===String(m.id)?'إخفاء الأسواق':marketLabel}　⌄</button>
+    <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>
+    <div class="quick-market-row">${(markets.find(g=>/1x2|winner|moneyline/i.test((g.market_type||"")+" "+g.name))?.selections||[]).slice(0,3).map(s=>`<button class="quick-odd" data-selection="${esc(s.id)}" data-match="${m.id}" data-market="1X2" data-label="${esc(s.name)}" data-odd="${esc(s.odds)}"><span>${esc(s.name)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`).join("")}</div>
+    <button class="expand-markets" data-expand="${m.id}">${expandedMatch===String(m.id)?'إخفاء الأسواق':marketLabel}　⌄</button>
    </div>
    ${expandedMatch===String(m.id)?(markets.length?`<div class="market-groups">${markets.map(g=>`
     <section class="market-group">
@@ -85,7 +87,8 @@ function renderMatches(){
     </section>`).join('')}</div>`:'<div class="slip-empty">لا توجد أسواق جاهزة لهذه المباراة بعد.</div>') : ''}
   </article>`;
  }).join('');
- matchesEl.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{const id=String(b.dataset.favorite);favorites.has(id)?favorites.delete(id):favorites.add(id);renderMatches();}));\n matchesEl.querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{expandedMatch=expandedMatch===String(b.dataset.expand)?null:String(b.dataset.expand);renderMatches();}));
+ matchesEl.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{const id=String(b.dataset.favorite);favorites.has(id)?favorites.delete(id):favorites.add(id);renderMatches();}));
+ matchesEl.querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{expandedMatch=expandedMatch===String(b.dataset.expand)?null:String(b.dataset.expand);renderMatches();}));
  matchesEl.querySelectorAll('[data-selection]').forEach(b=>b.addEventListener('click',()=>toggleSelection(b.dataset.selection,b.dataset.match,b.dataset.market,b.dataset.label,b.dataset.odd)));
 }
 function toggleSelection(key,id,market,label,odd){
@@ -100,5 +103,7 @@ function renderSlip(){
  document.getElementById('simulateBtn').disabled=true;
 }
 document.getElementById('simulateBtn').addEventListener('click',()=>{document.getElementById('slipMessage').textContent='المحاكاة غير مفعّلة بعد. القسيمة للعرض فقط ولا تخصم نقاطاً.';});
-document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);\ndocument.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));\ndocument.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
+document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);
+document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));
+document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
 renderSlip();loadMatches();
