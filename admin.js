@@ -165,7 +165,6 @@ $('createDistributorForm').addEventListener('submit', async (event) => {
     const { data, error } = await supabase.functions.invoke('admin-create-distributor', {
       body: {
         username: $('newDistributorUsername').value.trim(),
-        email: $('newDistributorEmail').value.trim(),
         password: $('newDistributorPassword').value
       }
     })
