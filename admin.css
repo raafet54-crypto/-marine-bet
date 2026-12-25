@@ -35,3 +35,17 @@ button:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){.dist-dashboard{padding:14px}.dist-heading{align-items:flex-start}.dist-stats b{font-size:19px}}
 
 .dist-dashboard .dist-table{min-width:540px}
+
+/* Sports admin overview */
+.sports-admin{margin:28px 0;padding:20px;background:#0b2035;border:1px solid var(--line);border-radius:16px}
+.sports-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.sports-stats article{padding:16px;background:#102944;border:1px solid var(--line);border-radius:12px}
+.sports-stats small{display:block;color:var(--muted)}
+.sports-stats b{display:block;color:var(--gold);font-size:25px;margin-top:7px}
+.sports-columns{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:start}
+.sports-note{padding:18px;background:#071a2c;border:1px solid var(--line);border-radius:12px;color:var(--muted);line-height:1.9}
+.sports-note b{color:#f4d16a}
+.status-pill{display:inline-block;padding:5px 10px;border-radius:18px;font-size:12px}
+.status-pill.active{background:#123a30;color:#a9ecc5;border:1px solid #286b50}
+.status-pill.inactive{background:#3b2028;color:#ffc0c0;border:1px solid #8a3c48}
+@media(max-width:650px){.sports-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sports-columns{grid-template-columns:1fr}.sports-admin{padding:14px}}
