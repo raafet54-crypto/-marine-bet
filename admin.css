@@ -33,3 +33,5 @@ button:disabled{opacity:.55;cursor:wait}
 .dist-stats b{display:block;color:var(--gold);font-size:23px;margin-top:5px}
 .dist-table{min-width:440px}
 @media(max-width:560px){.dist-dashboard{padding:14px}.dist-heading{align-items:flex-start}.dist-stats b{font-size:19px}}
+
+.dist-dashboard .dist-table{min-width:540px}
