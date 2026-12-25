@@ -1,0 +1,166 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+const $ = (id) => document.getElementById(id)
+let supabase = null
+let currentAdmin = null
+let profiles = []
+let targetDistributor = null
+
+const savedConfig = () => {
+  try { return JSON.parse(localStorage.getItem('marine_admin_config') || '{}') } catch { return {} }
+}
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const number = (value) => new Intl.NumberFormat('en-US').format(Number(value || 0))
+function notify(message) {
+  $('toast').textContent = message
+  $('toast').classList.add('show')
+  setTimeout(() => $('toast').classList.remove('show'), 2800)
+}
+function showError(id, message) { $(id).textContent = message || '' }
+function connect() {
+  const cfg = savedConfig()
+  if (!cfg.url || !cfg.key) return false
+  supabase = createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  return true
+}
+function showDashboard(show) {
+  $('loginPanel').classList.toggle('hidden', show)
+  $('dashboard').classList.toggle('hidden', !show)
+  $('logoutBtn').classList.toggle('hidden', !show)
+}
+async function verifyAndLoad(session) {
+  const { data, error } = await supabase.from('profiles').select('id,username,role,demo_credits,distributor_id,created_at').eq('id', session.user.id).single()
+  if (error || !data || data.role !== 'admin') {
+    await supabase.auth.signOut()
+    showDashboard(false)
+    throw new Error('هذا الحساب ليس لديه صلاحية ADMIN.')
+  }
+  currentAdmin = data
+  $('adminIdentity').textContent = 'مرحباً، ' + (data.username || 'ADMIN')
+  showDashboard(true)
+  await refreshData()
+}
+async function refreshData() {
+  $('accountsBody').innerHTML = '<tr><td colspan="5">جارٍ تحميل الحسابات...</td></tr>'
+  const { data, error } = await supabase.from('profiles').select('id,username,role,demo_credits,distributor_id,created_at').order('created_at', { ascending: false })
+  if (error) throw error
+  profiles = data || []
+  renderStats()
+  renderAccounts()
+  await loadTransactions()
+}
+function renderStats() {
+  const distributors = profiles.filter(p => p.role === 'distributor')
+  const players = profiles.filter(p => p.role === 'user')
+  $('totalAccounts').textContent = number(profiles.length)
+  $('totalDistributors').textContent = number(distributors.length)
+  $('totalPlayers').textContent = number(players.length)
+  $('totalCredits').textContent = number(distributors.reduce((sum,p) => sum + Number(p.demo_credits || 0), 0))
+}
+function renderAccounts() {
+  const query = $('searchInput').value.trim().toLowerCase()
+  const role = $('roleFilter').value
+  const filtered = profiles.filter(p => (role === 'all' || p.role === role) && String(p.username || '').toLowerCase().includes(query))
+  if (!filtered.length) {
+    $('accountsBody').innerHTML = '<tr><td colspan="5">لا توجد حسابات مطابقة.</td></tr>'
+    return
+  }
+  $('accountsBody').innerHTML = filtered.map(p => {
+    const distributor = profiles.find(d => d.id === p.distributor_id)
+    const roleLabel = p.role === 'admin' ? 'مدير' : p.role === 'distributor' ? 'موزّع' : 'لاعب'
+    const action = p.role === 'distributor' ? '<button class="row-action" data-grant="' + escapeHtml(p.id) + '">منح رصيد</button>' : '—'
+    return '<tr><td><b>' + escapeHtml(p.username || 'بدون اسم') + '</b></td><td><span class="role ' + escapeHtml(p.role) + '">' + roleLabel + '</span></td><td class="balance">' + number(p.demo_credits) + '</td><td>' + escapeHtml(distributor?.username || (p.role === 'user' ? 'غير مرتبط' : '—')) + '</td><td>' + action + '</td></tr>'
+  }).join('')
+  document.querySelectorAll('[data-grant]').forEach(button => button.addEventListener('click', () => openGrant(button.dataset.grant)))
+}
+async function loadTransactions() {
+  const { data, error } = await supabase.from('wallet_transactions').select('id,user_id,actor_id,amount,transaction_type,description,created_at').order('created_at', { ascending: false }).limit(20)
+  if (error) {
+    $('transactionsBody').innerHTML = '<tr><td colspan="5">تعذر تحميل سجل المحفظة: ' + escapeHtml(error.message) + '</td></tr>'
+    return
+  }
+  const names = new Map(profiles.map(p => [p.id, p.username || p.id]))
+  $('transactionsBody').innerHTML = (data || []).length ? data.map(t => '<tr><td>' + escapeHtml(new Date(t.created_at).toLocaleString('ar-TN')) + '</td><td>' + escapeHtml(names.get(t.user_id) || 'حساب') + '</td><td>' + escapeHtml(t.transaction_type) + '</td><td class="balance">' + (Number(t.amount) > 0 ? '+' : '') + number(t.amount) + '</td><td>' + escapeHtml(names.get(t.actor_id) || 'النظام') + '</td></tr>').join('') : '<tr><td colspan="5">لا توجد حركات مسجلة.</td></tr>'
+}
+function openGrant(id) {
+  targetDistributor = profiles.find(p => p.id === id && p.role === 'distributor')
+  if (!targetDistributor) return
+  $('grantTarget').textContent = 'الموزّع: ' + targetDistributor.username + ' — رصيده الحالي: ' + number(targetDistributor.demo_credits)
+  $('grantAmount').value = ''
+  showError('grantError', '')
+  $('grantModal').classList.remove('hidden')
+}
+async function handleLogin(event) {
+  event.preventDefault()
+  showError('loginError', '')
+  if (!supabase && !connect()) {
+    showError('loginError', 'أدخل إعدادات Supabase أولاً من قسم إعداد الاتصال.')
+    return
+  }
+  const button = $('loginForm').querySelector('button[type=submit]')
+  button.disabled = true
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value })
+    if (error) throw error
+    await verifyAndLoad(data.session)
+  } catch (error) {
+    showError('loginError', error.message || 'تعذر تسجيل الدخول.')
+  } finally { button.disabled = false }
+}
+async function handleGrant(event) {
+  event.preventDefault()
+  if (!targetDistributor) return
+  const amount = Number($('grantAmount').value)
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    showError('grantError', 'أدخل عدداً صحيحاً موجباً.')
+    return
+  }
+  const button = $('grantForm').querySelector('button[type=submit]')
+  button.disabled = true
+  showError('grantError', '')
+  try {
+    const { data, error } = await supabase.rpc('admin_grant_distributor_credits', { p_distributor_id: targetDistributor.id, p_amount: amount })
+    if (error) throw error
+    $('grantModal').classList.add('hidden')
+    notify('تم منح ' + number(amount) + ' نقطة افتراضية. الرصيد الجديد: ' + number(data))
+    await refreshData()
+  } catch (error) {
+    showError('grantError', error.message || 'تعذّر تنفيذ العملية.')
+  } finally { button.disabled = false }
+}
+$('saveConfig').addEventListener('click', () => {
+  const url = $('projectUrl').value.trim().replace(/\/$/, '')
+  const key = $('anonKey').value.trim()
+  if (!url.startsWith('https://') || !key) {
+    $('setupNotice').textContent = 'تحقق من Project URL والمفتاح العام.'
+    $('setupNotice').classList.remove('hidden')
+    return
+  }
+  localStorage.setItem('marine_admin_config', JSON.stringify({ url, key }))
+  $('setupNotice').textContent = 'تم حفظ إعداد الاتصال على هذا الجهاز.'
+  $('setupNotice').classList.remove('hidden')
+  connect()
+})
+$('loginForm').addEventListener('submit', handleLogin)
+$('grantForm').addEventListener('submit', handleGrant)
+$('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))
+$('searchInput').addEventListener('input', renderAccounts)
+$('roleFilter').addEventListener('change', renderAccounts)
+$('closeModal').addEventListener('click', () => $('grantModal').classList.add('hidden'))
+$('grantModal').addEventListener('click', e => { if (e.target === $('grantModal')) $('grantModal').classList.add('hidden') })
+$('logoutBtn').addEventListener('click', async () => { await supabase?.auth.signOut(); currentAdmin = null; showDashboard(false) })
+
+const cfg = savedConfig()
+$('projectUrl').value = cfg.url || 'https://gujmjxiadqqybrvreqzn.supabase.co'
+$('anonKey').value = cfg.key || ''
+if (connect()) {
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session) verifyAndLoad(data.session).catch(e => {
+      $('loginError').textContent = e.message
+      showDashboard(false)
+    })
+  })
+} else {
+  $('setupNotice').textContent = 'أدخل مفتاح Supabase العام anon/publishable لحساب مشروعك مرة واحدة لحفظ الاتصال على هذا الجهاز.'
+  $('setupNotice').classList.remove('hidden')
+}
