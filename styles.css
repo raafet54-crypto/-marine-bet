@@ -20,3 +20,20 @@
 .connected-label{font-size:10px!important;color:#62d9ae!important}
 .refresh-matches{border:1px solid #27618c;background:#0b3558;color:#b8ddf7;border-radius:7px;padding:5px 10px;font:inherit;font-size:10px}
 .panel-title{gap:10px;flex-wrap:wrap}
+
+/* MARINE BET sports UI refresh */
+.sports-layout{margin-top:8px}
+.sport-tabs{overflow-x:auto;padding:2px 1px 10px;scrollbar-width:thin}
+.sport-tab{white-space:nowrap;flex:0 0 auto}
+.match-card.match-expanded{background:linear-gradient(145deg,#102943,#0a1d32);box-shadow:0 8px 24px #0002}
+.match-summary{padding-bottom:3px}
+.match-meta{line-height:1.9}
+.demo-market-tag{display:inline-block;margin-inline-start:7px}
+.market-source-label{font-size:9px;font-weight:400;color:#70bce9;margin-inline-start:7px}
+.market-group{background:rgba(5,20,36,.75)}
+.market-option{min-height:42px;transition:border-color .15s,background .15s}
+.market-option:hover{border-color:#55bdff;background:#103c61}
+.market-option b{color:#f4c45b}
+.panel-title .refresh-matches{margin-inline-start:auto}
+.matches{gap:13px}
+@media(max-width:520px){.panel-title{align-items:center}.match-meta{font-size:9px}.market-option{min-height:44px}}
