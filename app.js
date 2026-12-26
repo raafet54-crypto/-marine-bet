@@ -58,7 +58,7 @@ function getMarkets(match){
  const supported=match.sports.slug==='football'?new Set(['match_result_1x2']):new Set(['match_winner']);
  return templates.filter(t=>supported.has(t.market_type)&&Array.isArray(model[t.market_type])&&model[t.market_type].length===t.selections.length)
   .map(t=>({...t,isTemplate:true,active:true,modelBased:true,selections:t.selections.map((name,index)=>({
-   id:'model-'+match.id+'-'+t.id+'-'+index,name:String(name),
+   id:'model-'+match.id+'-'+t.id+'-'+index,name:String(name).replace('الفريق الأول',match.home?.name||'الفريق الأول').replace('الفريق الثاني',match.away?.name||'الفريق الثاني'),
    odds:model[t.market_type][index].decimal_odds,
    probability:model[t.market_type][index].probability,
    sample_size:model[t.market_type][index].sample_size,
