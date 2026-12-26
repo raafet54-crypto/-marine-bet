@@ -1,4 +1,5 @@
 const API='https://gujmjxiadqqybrvreqzn.supabase.co/functions/v1/demoslot-catalog';
+window.addEventListener('error',e=>{const s=document.getElementById('catalogStatus');if(s)s.textContent='خطأ في تشغيل الكتالوج: '+(e.message||'JavaScript error');});
 let games=[],category='all',favorites=new Set(),onlyFavorites=false,nextCursor=null,loading=false;
 const grid=document.getElementById('gameGrid'),search=document.getElementById('gameSearch'),empty=document.getElementById('emptyState');
 const status=document.createElement('p');status.id='catalogStatus';status.className='catalog-status';status.textContent='جارٍ الاتصال بكتالوج DemoSlot…';grid.before(status);
