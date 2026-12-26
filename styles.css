@@ -417,3 +417,11 @@ body.sports-app{background:radial-gradient(ellipse at 50% -20%,#17395b 0,#07182c
 .market-filter-tabs button{flex:0 0 auto;border:1px solid #34516c;background:#102844;color:#c5d2df;border-radius:18px;padding:7px 13px;font:inherit;font-size:11px;white-space:nowrap}
 .market-filter-tabs button.active{background:linear-gradient(110deg,#d9ad48,#f1d27f);border-color:#e8bd55;color:#172235;font-weight:700}
 .market-source-label{display:inline-block;font-size:9px;color:#e8bd55;margin-inline-start:6px;opacity:.9}
+
+
+/* Shared sportsbook navigation and live view state */
+.main-icons a.active{color:#f1cb70!important}
+.main-icons a[data-view="live"].active{color:#f17a75!important}
+.main-icons a[data-view="live"].active .nav-icon{filter:drop-shadow(0 0 7px rgba(241,122,117,.35))}
+.match-toolbar{position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.favorites-bar{display:flex;align-items:center;justify-content:space-between}
