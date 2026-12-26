@@ -19,6 +19,8 @@ async function loadSportsCatalog(){
  if(!sportCatalog.some(s=>s.slug===activeSport))activeSport=sportCatalog.find(s=>s.slug==='football')?.slug||sportCatalog[0]?.slug;
  tabs.querySelectorAll('.sport-tab').forEach(b=>b.addEventListener('click',()=>{activeSport=b.dataset.sport;expandedMatch=null;renderMatches();}));
  document.getElementById('sportsStat').textContent=String(sportCatalog.length);
+ const side=document.getElementById('sidebarSports');
+ if(side){side.innerHTML=sportCatalog.map(s=>'<button class="sidebar-sport" data-sport="'+esc(s.slug)+'"><span>'+(sportIcons[s.slug]||'🏅')+'</span><b>'+esc(s.name)+'</b><small>›</small></button>').join('');side.querySelectorAll('[data-sport]').forEach(b=>b.addEventListener('click',()=>{activeSport=b.dataset.sport;expandedMatch=null;renderMatches();side.querySelectorAll('.sidebar-sport').forEach(x=>x.classList.toggle('active',x===b));}));}
 }
 async function loadTemplates(){
  const {data,error}=await supabase.from('sport_market_templates').select('id,sport_id,market_type,name,selections,sort_order,active').eq('active',true).order('sort_order');
