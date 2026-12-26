@@ -464,3 +464,33 @@ body.sports-app{background:radial-gradient(ellipse at 50% -20%,#17395b 0,#07182c
 html body .sports-shell .league-match-group{display:block!important}
 html body .sports-shell .league-match-heading{display:flex!important}
 html body .sports-shell .league-match-list{display:grid!important;grid-template-columns:1fr!important}
+
+
+/* Match odds row: three main outcomes plus an inline expand/collapse arrow. */
+.sports-shell .quick-market-row{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr)) 42px!important;
+ gap:6px!important;
+ align-items:stretch!important;
+}
+.sports-shell .expand-markets{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:42px!important;
+ min-width:42px!important;
+ padding:0!important;
+ margin:0!important;
+ border:1px solid #34516c!important;
+ border-radius:8px!important;
+ background:#383c40!important;
+ color:#fff!important;
+ font-size:23px!important;
+ line-height:1!important;
+ font-weight:400!important;
+}
+.sports-shell .market-filter-tabs,
+.sports-shell .market-groups{display:none!important}
+.sports-shell .match-card:has(.expand-markets[aria-expanded="true"]) .market-filter-tabs,
+.sports-shell .match-card:has(.expand-markets[aria-expanded="true"]) .market-groups{display:flex!important}
+.sports-shell .match-card:has(.expand-markets[aria-expanded="true"]) .market-groups{display:grid!important}
