@@ -33,22 +33,38 @@ function closeGameOverlay(){
  document.removeEventListener('keydown',onGameEscape);
 }
 function onGameEscape(e){if(e.key==='Escape')closeGameOverlay();}
+let activeGameOverlay=null;
+function closeGameOverlay(){
+ if(!activeGameOverlay)return;
+ const old=activeGameOverlay;activeGameOverlay=null;
+ if(document.fullscreenElement===old&&document.exitFullscreen){document.exitFullscreen().catch(()=>{});}
+ old.remove();document.body.classList.remove('game-open');
+ document.removeEventListener('keydown',onGameEscape);
+}
+function onGameEscape(e){if(e.key==='Escape')closeGameOverlay();}
 async function launch(slug,button){
- button.disabled=true;button.textContent='جارٍ التحميل…';
+ if(activeGameOverlay)return;
+ const overlay=document.createElement('section');overlay.className='game-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+ const bar=document.createElement('div');bar.className='game-overlay-bar';
+ const title=document.createElement('strong');title.textContent='جارٍ تشغيل اللعبة…';
+ const close=document.createElement('button');close.type='button';close.className='game-overlay-close';close.textContent='✕ إغلاق';close.addEventListener('click',closeGameOverlay);
+ bar.append(title,close);
+ const stage=document.createElement('div');stage.className='game-overlay-stage';stage.textContent='جارٍ تحميل اللعبة…';
+ const credit=document.createElement('p');credit.className='demoslot-credit';credit.innerHTML='Free demo by <a href="https://www.demoslot.com/" rel="follow">DemoSlot</a>';
+ overlay.append(bar,stage,credit);document.body.append(overlay);activeGameOverlay=overlay;document.body.classList.add('game-open');
+ document.addEventListener('keydown',onGameEscape);close.focus();
+ // Request fullscreen synchronously from the Play click, before any network await.
+ if(overlay.requestFullscreen){overlay.requestFullscreen().catch(()=>{});}
  try{
   const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug})});
   const data=await res.json();if(!res.ok)throw new Error(data.message||data.error||'تعذر تشغيل اللعبة');
-  const overlay=document.createElement('section');overlay.className='game-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',data.title||'Free demo');
-  const bar=document.createElement('div');bar.className='game-overlay-bar';
-  const title=document.createElement('strong');title.textContent=data.title||'Free demo';
-  const close=document.createElement('button');close.type='button';close.className='game-overlay-close';close.textContent='✕ إغلاق';close.addEventListener('click',closeGameOverlay);
-  bar.append(title,close);
+  if(!activeGameOverlay)return;
+  title.textContent=data.title||'Free demo';
   const frame=document.createElement('iframe');frame.src=data.launch_url;frame.title=data.title||'Free demo';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer-when-downgrade';frame.loading='eager';
-  const credit=document.createElement('p');credit.className='demoslot-credit';credit.innerHTML='Free demo by <a href="https://www.demoslot.com/" rel="follow">DemoSlot</a>';
-  const stage=document.createElement('div');stage.className='game-overlay-stage';stage.append(frame);
-  overlay.append(bar,stage,credit);document.body.append(overlay);activeGameOverlay=overlay;document.body.classList.add('game-open');
-  document.addEventListener('keydown',onGameEscape);close.focus();
- }catch(e){button.disabled=false;button.textContent='▶ Play';status.textContent='تعذر تشغيل اللعبة: '+e.message;}
+  stage.replaceChildren(frame);
+ }catch(e){
+  if(activeGameOverlay){stage.textContent='تعذر تشغيل اللعبة: '+e.message;const retry=document.createElement('button');retry.className='game-overlay-close';retry.textContent='إغلاق';retry.addEventListener('click',closeGameOverlay);stage.append(retry);}
+ }
 }
 document.getElementById('categories').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.category;document.querySelectorAll('#categories button').forEach(x=>x.classList.toggle('active',x===b));render()}));
 search.addEventListener('input',render);
