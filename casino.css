@@ -30,3 +30,9 @@ body.game-open{overflow:hidden}
 .game-card:has(.game-player) .demoslot-credit{flex:0 0 auto!important;margin:0!important;padding:8px!important;background:#091a2d!important}
 .game-card:has(.game-player) .game-overlay-close{display:block}
 @supports(height:100dvh){.game-card:has(.game-player){height:100dvh!important}}
+
+/* Stable fixed viewport player */
+.game-overlay{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;background:#000!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;overflow:hidden!important}
+.game-overlay:fullscreen{width:100%!important;height:100%!important;inset:0!important;background:#000!important}
+.game-overlay-stage{flex:1 1 auto!important;min-height:0!important;width:100%!important;display:flex!important;background:#000!important}
+.game-overlay-stage iframe{display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;border:0!important}
