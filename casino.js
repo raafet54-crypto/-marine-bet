@@ -17,19 +17,44 @@ function render(){
  grid.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const id=String(b.dataset.fav);favorites.has(id)?favorites.delete(id):favorites.add(id);render()}));
  grid.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>launch(b.dataset.play,b)));
 }
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function fetchCatalogPage(cursor){
+ const url=API+(cursor?'?cursor='+encodeURIComponent(cursor):'');
+ for(let attempt=0;attempt<4;attempt++){
+  const res=await fetch(url),data=await res.json().catch(()=>({}));
+  if(res.status===429){
+   const wait=Math.max(1000,Math.min(60000,Number(res.headers.get('Retry-After')||2)*1000));
+   status.textContent='حدّ الطلبات من DemoSlot؛ سنعيد المحاولة بعد '+Math.ceil(wait/1000)+' ثوانٍ…';
+   await sleep(wait);continue;
+  }
+  if(!res.ok)throw new Error(data.message||data.error||('HTTP '+res.status));
+  return data;
+ }
+ throw new Error('rate_limited');
+}
 async function loadCatalog(append=false){
- if(loading)return;loading=true;status.textContent='جارٍ تحميل ألعاب DemoSlot…';more.disabled=true;
+ if(loading)return;loading=true;status.textContent='جارٍ تحميل كامل كتالوج DemoSlot…';more.disabled=true;
  try{
-  const url=API+(append&&nextCursor?'?cursor='+encodeURIComponent(nextCursor):'');
-  const res=await fetch(url);const data=await res.json();
-  if(!res.ok){throw new Error(data.message||data.error||('HTTP '+res.status))}
-  const incoming=Array.isArray(data.games)?data.games:[];
-  games=append?games.concat(incoming):incoming;nextCursor=data.next_cursor||null;
-  syncProviderOptions([...(Array.isArray(data.providers)?data.providers:[]),...games.map(g=>({slug:g.provider_slug||g.provider,name:g.provider,games_count:0}))]);
-  status.textContent=games.length+' لعبة في الصفحة الحالية • '+providerNames.size+' مزوّد ألعاب متاح في الكتالوج.';
-  render();
- }catch(e){status.textContent=e.message==='setup_required'?'يلزم إعداد مفتاح DemoSlot في Supabase قبل تحميل الكتالوج.':'تعذر تحميل الكتالوج حالياً: '+e.message;grid.innerHTML='';}
- finally{loading=false;more.disabled=false;}
+  let cursor=append?nextCursor:null,pages=0,total=append?games.length:0;
+  if(!append){games=[];nextCursor=null;providerNames.clear();syncProviderOptions([]);render();}
+  do{
+   const data=await fetchCatalogPage(cursor);
+   const incoming=Array.isArray(data.games)?data.games:[];
+   const seen=new Set(games.map(g=>String(g.slug||g.id)));
+   for(const g of incoming){const key=String(g.slug||g.id);if(!seen.has(key)){games.push(g);seen.add(key);}}
+   syncProviderOptions([...(Array.isArray(data.providers)?data.providers:[]),...incoming.map(g=>({slug:g.provider_slug||g.provider,name:g.provider,games_count:0}))]);
+   cursor=data.next_cursor||null;nextCursor=cursor;pages++;total=games.length;
+   status.textContent='تم تحميل '+total.toLocaleString('en')+' لعبة من '+providerNames.size+' مزوّداً • الصفحة '+pages+'…';
+   render();
+   if(cursor)await sleep(1100);
+  }while(cursor);
+  status.textContent='اكتمل تحميل الكتالوج: '+total.toLocaleString('en')+' لعبة من '+providerNames.size+' مزوّداً.';
+  more.hidden=true;
+ }catch(e){
+  status.textContent='تم تحميل '+games.length+' لعبة حتى الآن. تعذّر إكمال الكتالوج: '+e.message+'؛ اضغط تحميل المزيد للمتابعة.';
+  more.hidden=!nextCursor;
+  grid.innerHTML='';render();
+ }finally{loading=false;more.disabled=false;}
 }
 let activeGameOverlay=null;
 function closeGameOverlay(){
