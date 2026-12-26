@@ -410,3 +410,10 @@ body.sports-app{background:radial-gradient(ellipse at 50% -20%,#17395b 0,#07182c
  .sports-shell .market-option{min-height:40px!important;padding:6px!important}
  .sports-shell .market-option span{font-size:9px!important}
 }
+
+
+/* Compact market category navigation */
+.market-filter-tabs{display:flex;gap:7px;overflow-x:auto;padding:9px 2px 5px;margin-top:8px;scrollbar-width:thin}
+.market-filter-tabs button{flex:0 0 auto;border:1px solid #34516c;background:#102844;color:#c5d2df;border-radius:18px;padding:7px 13px;font:inherit;font-size:11px;white-space:nowrap}
+.market-filter-tabs button.active{background:linear-gradient(110deg,#d9ad48,#f1d27f);border-color:#e8bd55;color:#172235;font-weight:700}
+.market-source-label{display:inline-block;font-size:9px;color:#e8bd55;margin-inline-start:6px;opacity:.9}
