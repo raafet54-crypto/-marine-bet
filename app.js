@@ -27,9 +27,9 @@ async function loadTemplates(){
  if(error)throw error;templatesBySport={};
  (data||[]).forEach(t=>{(templatesBySport[t.sport_id]??=[]).push(t);});
 }
-async function loadMatches(){
- matchesEl.innerHTML='<div class="slip-empty">جارٍ تحميل المباريات والأسواق...</div>';
- connectionState('جارٍ الاتصال...');
+async function loadMatches(silent=false){
+ if(!silent) matchesEl.innerHTML='<div class="slip-empty">جارٍ تحميل المباريات والأسواق...</div>';
+ if(!silent) connectionState('جارٍ الاتصال...');
  try{
   await loadSportsCatalog();await loadTemplates();
   // Real fixtures are read-only source data; simulated markets are layered from our own templates.
@@ -43,7 +43,7 @@ async function loadMatches(){
   document.getElementById('matchesStat').textContent=String(matchesCache.length);
   connectionState('متصل • '+matchesCache.length+' مباراة',true);
   renderMatches();
- }catch(error){console.error(error);connectionState('تعذر تحميل البيانات');matchesEl.innerHTML='<div class="slip-empty">تعذر تحميل المباريات أو قوالب الأسواق. أعد المحاولة بعد التحقق من الاتصال والصلاحيات.</div>';}
+ }catch(error){console.error(error);connectionState('تعذر تحميل البيانات');if(!silent)matchesEl.innerHTML='<div class="slip-empty">تعذر تحميل المباريات أو قوالب الأسواق. أعد المحاولة بعد التحقق من الاتصال والصلاحيات.</div>';}
 }
 function getMarkets(match){
  const stored=(match.markets||[]).filter(m=>m.active&&(m.selections||[]).some(s=>s.active));
@@ -114,6 +114,9 @@ document.getElementById('refreshMatches')?.addEventListener('click',loadMatches)
 document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));
 document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
 renderSlip();loadMatches();
+
+// Refresh the displayed database snapshot automatically while the page is open.
+setInterval(()=>{if(document.visibilityState==='visible')loadMatches(true);},60000);
 
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();activeView=b.dataset.view;expandedMatch=null;renderMatches();document.getElementById('sports')?.scrollIntoView({behavior:'smooth',block:'start'});}));
 
