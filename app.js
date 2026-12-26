@@ -3,7 +3,7 @@ const SUPABASE_URL='https://gujmjxiadqqybrvreqzn.supabase.co';
 const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all';
+let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all',activeView='all';
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,10 +55,12 @@ function getMarkets(match){
  });
 }
 function renderMatches(){
- const list=matchesCache.filter(m=>{if(m.sports?.slug!==activeSport)return false;if(favoritesOnly&&!favorites.has(String(m.id)))return false;const d=new Date(m.starts_at||0),now=new Date();if(activeDay==='today'&&m.starts_at&&d.toDateString()!==now.toDateString())return false;if(activeDay==='tomorrow'){const t=new Date(now);t.setDate(t.getDate()+1);if(m.starts_at&&d.toDateString()!==t.toDateString())return false;}if(activeDay==='week'&&m.starts_at&&d>new Date(Date.now()+7*86400000))return false;return true;});
+ const list=matchesCache.filter(m=>{if(m.sports?.slug!==activeSport)return false;if(activeView==='live'&&m.status!=='live')return false;if(favoritesOnly&&!favorites.has(String(m.id)))return false;const d=new Date(m.starts_at||0),now=new Date();if(activeDay==='today'&&m.starts_at&&d.toDateString()!==now.toDateString())return false;if(activeDay==='tomorrow'){const t=new Date(now);t.setDate(t.getDate()+1);if(m.starts_at&&d.toDateString()!==t.toDateString())return false;}if(activeDay==='week'&&m.starts_at&&d>new Date(Date.now()+7*86400000))return false;return true;});
  if(expandedMatch&&!list.some(m=>String(m.id)===String(expandedMatch)))expandedMatch=null;
  document.querySelectorAll('.sport-tab').forEach(b=>b.classList.toggle('active',b.dataset.sport===activeSport));
- if(!list.length){matchesEl.innerHTML='<div class="slip-empty">لا توجد مباريات متاحة لهذه الرياضة حالياً.</div>';return;}
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===activeView));
+ const toolbar=document.querySelector('.match-toolbar b');if(toolbar)toolbar.textContent=activeView==='live'?'المباريات المباشرة':'كل المباريات';
+ if(!list.length){matchesEl.innerHTML='<div class="slip-empty">'+(activeView==='live'?'لا توجد مباريات مباشرة متاحة حالياً.':'لا توجد مباريات متاحة لهذه الرياضة حالياً.')+'</div>';return;}
  matchesEl.innerHTML=list.map(m=>{
   const markets=getMarkets(m),count=markets.reduce((n,g)=>n+g.selections.length,0),isLive=m.status==='live',showAll=expandedMatch===String(m.id),visibleMarkets=showAll?markets:markets.slice(0,3);
   const marketLabel=markets.length?'عرض '+count+' احتمالاً':'الأسواق قيد الإعداد';
@@ -114,3 +116,5 @@ document.getElementById('refreshMatches')?.addEventListener('click',loadMatches)
 document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));
 document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
 renderSlip();loadMatches();
+
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();activeView=b.dataset.view;expandedMatch=null;renderMatches();document.getElementById('sports')?.scrollIntoView({behavior:'smooth',block:'start'});}));
