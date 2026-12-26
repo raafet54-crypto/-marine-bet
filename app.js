@@ -3,7 +3,7 @@ const SUPABASE_URL='https://gujmjxiadqqybrvreqzn.supabase.co';
 const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},activeDay='all',favoritesOnly=false,favorites=new Set();
+let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all';
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,12 +56,14 @@ function getMarkets(match){
 }
 function renderMatches(){
  const list=matchesCache.filter(m=>{if(m.sports?.slug!==activeSport)return false;if(favoritesOnly&&!favorites.has(String(m.id)))return false;const d=new Date(m.starts_at||0),now=new Date();if(activeDay==='today'&&m.starts_at&&d.toDateString()!==now.toDateString())return false;if(activeDay==='tomorrow'){const t=new Date(now);t.setDate(t.getDate()+1);if(m.starts_at&&d.toDateString()!==t.toDateString())return false;}if(activeDay==='week'&&m.starts_at&&d>new Date(Date.now()+7*86400000))return false;return true;});
- if(!list.some(m=>String(m.id)===String(expandedMatch)))expandedMatch=list[0]?String(list[0].id):null;
+ if(expandedMatch&&!list.some(m=>String(m.id)===String(expandedMatch)))expandedMatch=null;
  document.querySelectorAll('.sport-tab').forEach(b=>b.classList.toggle('active',b.dataset.sport===activeSport));
  if(!list.length){matchesEl.innerHTML='<div class="slip-empty">لا توجد مباريات متاحة لهذه الرياضة حالياً.</div>';return;}
  matchesEl.innerHTML=list.map(m=>{
   const markets=getMarkets(m),count=markets.reduce((n,g)=>n+g.selections.length,0),isLive=m.status==='live',showAll=expandedMatch===String(m.id),visibleMarkets=showAll?markets:markets.slice(0,3);
   const marketLabel=markets.length?'عرض '+count+' احتمالاً':'الأسواق قيد الإعداد';
+  const classify=g=>{const n=String((g.market_type||'')+' '+(g.name||'')).toLowerCase();if(/half.?time|first.?half|1st half|الشوط الأول|الشوط الاول|mi.?temps/.test(n))return 'first';if(/second.?half|2nd half|الشوط الثاني|2eme/.test(n))return 'second';if(/total|over|under|goal|أهداف|اهداف|btts|corners|cards/.test(n))return 'goals';if(/1x2|winner|moneyline|double|handicap|result|نتيجة/.test(n))return 'main';return 'other';};
+  const filteredMarkets=marketFilter==='all'?markets:markets.filter(g=>classify(g)===marketFilter);
   return `<article class="match-card match-expanded">
    <div class="match-summary">
     <div class="match-meta">${esc(m.competition||m.sports.name)} • ${isLive?'مباشر من المصدر':dateLabel(m.starts_at)}
@@ -76,7 +78,7 @@ function renderMatches(){
     <div class="quick-market-row">${(markets.find(g=>/1x2|winner|moneyline/i.test((g.market_type||"")+" "+g.name))?.selections||[]).slice(0,3).map(s=>`<button class="quick-odd" data-selection="${esc(s.id)}" data-match="${m.id}" data-market="1X2" data-label="${esc(s.name)}" data-odd="${esc(s.odds)}"><span>${esc(s.name)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`).join("")}</div>
     <button class="expand-markets" data-expand="${m.id}">${showAll? "إخفاء الاحتمالات":"كل الاحتمالات ("+count+")"}</button>
    </div>
-   ${markets.length?`<div class="market-groups">${visibleMarkets.map(g=>`
+   ${markets.length?`${showAll?`<div class="market-filter-tabs"><button data-market-filter="all" class="${marketFilter==='all'?'active':''}">الكل</button><button data-market-filter="main" class="${marketFilter==='main'?'active':''}">الرئيسية</button><button data-market-filter="goals" class="${marketFilter==='goals'?'active':''}">الأهداف</button><button data-market-filter="first" class="${marketFilter==='first'?'active':''}">الشوط الأول</button><button data-market-filter="second" class="${marketFilter==='second'?'active':''}">الشوط الثاني</button><button data-market-filter="other" class="${marketFilter==='other'?'active':''}">أخرى</button></div>`:''}<div class="market-groups">${(showAll?filteredMarkets:visibleMarkets).map(g=>`
     <section class="market-group">
      <h4>${esc(g.name)} <span class="market-source-label">${g.isTemplate?'سوق محاكاة':'سوق MARINE BET'}</span></h4>
      <div class="market-options">${g.selections.map(s=>{
@@ -92,7 +94,8 @@ function renderMatches(){
   </article>`;
  }).join('');
  matchesEl.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{const id=String(b.dataset.favorite);favorites.has(id)?favorites.delete(id):favorites.add(id);renderMatches();}));
- matchesEl.querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{expandedMatch=expandedMatch===String(b.dataset.expand)?null:String(b.dataset.expand);renderMatches();}));
+ matchesEl.querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{expandedMatch=expandedMatch===String(b.dataset.expand)?null:String(b.dataset.expand);marketFilter='all';renderMatches();}));
+ matchesEl.querySelectorAll('[data-market-filter]').forEach(b=>b.addEventListener('click',()=>{marketFilter=b.dataset.marketFilter;renderMatches();}));
  matchesEl.querySelectorAll('[data-selection]').forEach(b=>b.addEventListener('click',()=>toggleSelection(b.dataset.selection,b.dataset.match,b.dataset.market,b.dataset.label,b.dataset.odd)));
 }
 function toggleSelection(key,id,market,label,odd){
