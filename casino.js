@@ -1,15 +1,44 @@
-const games=[
- {id:'treasures',name:'MARINE Treasures',category:'originals',label:'تجريبية أصلية',symbol:'✦',art:'art-gold'},
- {id:'ocean',name:'Ocean Fortune',category:'slots',label:'عرض تعريفي',symbol:'⚓',art:'art-blue'},
- {id:'royal',name:'Royal Table',category:'table',label:'قريباً',symbol:'♠',art:'art-purple'},
- {id:'deep',name:'Deep Sea Spin',category:'slots',label:'قريباً',symbol:'◉',art:'art-blue'},
- {id:'crash',name:'Wave Runner',category:'crash',label:'قريباً',symbol:'〰',art:'art-gold'},
- {id:'arcade',name:'Pearl Arcade',category:'crash',label:'قريباً',symbol:'◆',art:'art-purple'}
-];
-let category='all',favorites=new Set(),onlyFavorites=false;
+const API='https://gujmjxiadqqybrvreqzn.supabase.co/functions/v1/demoslot-catalog';
+let games=[],category='all',favorites=new Set(),onlyFavorites=false,nextCursor=null,loading=false;
 const grid=document.getElementById('gameGrid'),search=document.getElementById('gameSearch'),empty=document.getElementById('emptyState');
-function render(){const q=search.value.trim().toLowerCase();const list=games.filter(g=>(category==='all'||g.category===category)&&( !onlyFavorites||favorites.has(g.id))&&g.name.toLowerCase().includes(q));grid.innerHTML=list.map(g=>'<article class="game-card" data-game="'+g.id+'"><span class="game-badge">'+g.label+'</span><button class="game-fav '+(favorites.has(g.id)?'active':'')+'" data-fav="'+g.id+'" aria-label="إضافة للمفضلة">'+(favorites.has(g.id)?'★':'☆')+'</button><div class="game-art '+g.art+'">'+g.symbol+'</div><h3>'+g.name+'</h3><span>وضع تجريبي • لا يوجد رصيد حقيقي</span></article>').join('');empty.hidden=list.length>0;grid.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const id=b.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);render()}));grid.querySelectorAll('[data-game]').forEach(c=>c.addEventListener('click',()=>{const g=games.find(x=>x.id===c.dataset.game);alert(g.id==='treasures'?'هذه بطاقة تعريفية فقط. اللعبة غير مفعّلة بعد.':'هذه اللعبة ضمن قائمة العرض وقيد الإعداد، وليست متاحة للعب حالياً.')}));}
+const status=document.createElement('p');status.id='catalogStatus';status.className='catalog-status';status.textContent='جارٍ الاتصال بكتالوج DemoSlot…';grid.before(status);
+const more=document.createElement('button');more.id='loadMoreGames';more.className='favorite-filter';more.textContent='تحميل المزيد من الألعاب';more.hidden=true;grid.after(more);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function categoryOf(g){const t=String(g.type||'').toLowerCase();if(['roulette','blackjack','baccarat','poker','video-poker','bingo','keno','dice'].includes(t))return'table';if(['crash','instant','scratch'].includes(t))return'crash';return'slots'}
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const list=games.filter(g=>(category==='all'||categoryOf(g)===category)&&(!onlyFavorites||favorites.has(String(g.id)))&&(String(g.name||'').toLowerCase().includes(q)||String(g.provider||'').toLowerCase().includes(q)));
+ grid.innerHTML=list.map(g=>'<article class="game-card" data-game="'+esc(g.slug)+'"><span class="game-badge">'+esc(g.provider||'DemoSlot')+'</span><button class="game-fav '+(favorites.has(String(g.id))?'active':'')+'" data-fav="'+esc(g.id)+'" aria-label="إضافة للمفضلة">'+(favorites.has(String(g.id))?'★':'☆')+'</button><div class="game-art '+(g.cover_portrait||g.cover_landscape||g.thumb?'game-image':'art-blue')+'">'+(g.cover_portrait||g.cover_landscape||g.thumb?'<img loading="lazy" src="'+esc(g.cover_portrait||g.cover_landscape||g.thumb)+'" alt="'+esc(g.name)+'">':'🎮')+'</div><h3>'+esc(g.name)+'</h3><span>Demo مجاني • '+esc(g.type||'Game')+'</span><button class="play-demo" data-play="'+esc(g.slug)+'">▶ Play</button></article>').join('');
+ empty.hidden=list.length>0;more.hidden=!nextCursor;
+ grid.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const id=String(b.dataset.fav);favorites.has(id)?favorites.delete(id):favorites.add(id);render()}));
+ grid.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>launch(b.dataset.play,b)));
+}
+async function loadCatalog(append=false){
+ if(loading)return;loading=true;status.textContent='جارٍ تحميل ألعاب DemoSlot…';more.disabled=true;
+ try{
+  const url=API+(append&&nextCursor?'?cursor='+encodeURIComponent(nextCursor):'');
+  const res=await fetch(url);const data=await res.json();
+  if(!res.ok){throw new Error(data.message||data.error||('HTTP '+res.status))}
+  const incoming=Array.isArray(data.games)?data.games:[];
+  games=append?games.concat(incoming):incoming;nextCursor=data.next_cursor||null;
+  status.textContent=games.length+' لعبة متاحة في الكتالوج بعد استبعاد Pragmatic Play.';
+  render();
+ }catch(e){status.textContent=e.message==='setup_required'?'يلزم إعداد مفتاح DemoSlot في Supabase قبل تحميل الكتالوج.':'تعذر تحميل الكتالوج حالياً: '+e.message;grid.innerHTML='';}
+ finally{loading=false;more.disabled=false;}
+}
+async function launch(slug,button){
+ button.disabled=true;button.textContent='جارٍ التحميل…';
+ try{
+  const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug})});
+  const data=await res.json();if(!res.ok)throw new Error(data.message||data.error||'تعذر تشغيل اللعبة');
+  const card=button.closest('.game-card');const frame=document.createElement('iframe');
+  frame.src=data.launch_url;frame.title=data.title||'Free demo';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer-when-downgrade';frame.loading='eager';frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:10px';
+  const credit=document.createElement('p');credit.className='demoslot-credit';credit.innerHTML='Free demo by <a href="https://www.demoslot.com/" rel="follow">DemoSlot</a>';
+  const area=document.createElement('div');area.className='game-player';area.append(frame,credit);card.replaceChildren(area);
+ }catch(e){button.disabled=false;button.textContent='▶ Play';status.textContent='تعذر تشغيل اللعبة: '+e.message;}
+}
 document.getElementById('categories').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.category;document.querySelectorAll('#categories button').forEach(x=>x.classList.toggle('active',x===b));render()}));
 search.addEventListener('input',render);
 document.getElementById('favoritesOnly').addEventListener('click',e=>{onlyFavorites=!onlyFavorites;e.currentTarget.setAttribute('aria-pressed',String(onlyFavorites));e.currentTarget.textContent=onlyFavorites?'★ المفضلة فقط':'☆ المفضلة';render()});
-render();
+more.addEventListener('click',()=>loadCatalog(true));
+loadCatalog(false);
