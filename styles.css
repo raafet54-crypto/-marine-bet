@@ -52,21 +52,16 @@
 @media(max-width:520px){.quick-market-row{gap:5px}.quick-odd{padding:8px 6px}}
 
 
-/* Mobile readability refinement */
-@media(max-width:520px){
-  .favorites-bar{font-size:16px;padding:13px 16px}
-  .favorites-bar button{font-size:20px}
-  .sport-tab{font-size:13px;padding:10px 13px}
-  .section-heading h2{font-size:23px}
-  .panel-title h3,.slip-head h3{font-size:17px}
-  .match-meta{font-size:11px}
-  .team{font-size:13px}
-  .team-badge{width:32px;height:32px;font-size:12px}
-  .quick-odd{font-size:12px;padding:10px 8px}
-  .quick-odd b{font-size:14px}
-  .expand-markets{font-size:12px;padding:10px 13px}
-  .market-group h4{font-size:13px}
-  .market-option span{font-size:12px}
-  .market-option b{font-size:13px}
-  .date-filter button{font-size:13px;padding:9px 17px}
+
+
+/* Typography clarity: preserve existing sizes and enlarge favorites only */
+html,body,button,input,select,textarea{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+  font-kerning:normal;
+  font-synthesis:none;
 }
+body{font-weight:500;line-height:1.7}
+.favorites-bar{font-size:17px;font-weight:700}
+.favorites-bar button{font-size:21px;font-weight:700}
