@@ -139,6 +139,33 @@ async function setAccountStatus(userId, isActive, button) {
   }
 }
 
+async function syncProviderOdds() {
+  const button = $('syncOddsBtn');
+  const message = $('oddsSyncMessage');
+  if (!button || !currentAdmin || currentAdmin.role !== 'admin') return;
+  button.disabled = true;
+  message.textContent = 'جارٍ الاتصال بمزوّد الأسعار...';
+  try {
+    const { data, error } = await supabase.functions.invoke('sync-odds-api', {
+      body: { region: $('oddsRegion').value, sport: $('oddsSport').value }
+    });
+    if (error) throw error;
+    if (data?.error || data?.connected === false) throw new Error(data.error || 'فشل الاتصال بمزوّد الأسعار.');
+    $('oddsEventsCount').textContent = number(data.events_received);
+    $('oddsQuotesCount').textContent = number(data.quotes_stored);
+    $('oddsStaleCount').textContent = number(data.stale_quotes_skipped);
+    $('oddsRequestsRemaining').textContent = data.requests_remaining ?? '—';
+    message.textContent = 'نجحت المزامنة. تم استقبال ' + number(data.events_received) +
+      ' مباراة وحفظ ' + number(data.quotes_stored) + ' سعراً. هذه أسعار مصدر واردة وليست معاملات محاكاة.';
+    notify('اكتملت مزامنة معاملات المزود.');
+  } catch (error) {
+    message.textContent = 'تعذر إكمال المزامنة: ' + (error.message || 'خطأ غير معروف');
+    notify('فشلت مزامنة الأسعار. تحقق من المفتاح والخطة.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function loadManagedMatches() {
  const body=$('managedMatchesBody'); if(!body)return;
  body.innerHTML='<tr><td colspan="5">جارٍ تحميل المباريات...</td></tr>';
@@ -347,6 +374,7 @@ $('createDistributorForm').addEventListener('submit', async (event) => {
 $('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))
 $('refreshAuditBtn').addEventListener('click', () => loadAuditLogs().then(() => notify('تم تحديث سجل التدقيق.')).catch(e => notify(e.message)))
 $('refreshSportsBtn').addEventListener('click', () => loadSportsDashboard().then(() => notify('تم تحديث بيانات الرياضة.')).catch(e => notify(e.message)))
+$('syncOddsBtn')?.addEventListener('click', syncProviderOdds)
 $('searchInput').addEventListener('input', renderAccounts)
 $('roleFilter').addEventListener('change', renderAccounts)
 $('closeModal').addEventListener('click', () => $('grantModal').classList.add('hidden'))
