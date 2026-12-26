@@ -7,7 +7,7 @@ let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],spor
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function connectionState(message,ok=false){const el=document.querySelector('.panel-title .connection-label');if(el){el.textContent=message;el.className=ok?'connected-label':'connection-label';}}
+function connectionState(message,ok=false){const el=document.querySelector('.connection-label');if(el){el.textContent=message;el.className=ok?'connected-label':'connection-label';}}
 function shortName(name){return String(name||'').trim().split(/\s+/).map(x=>x[0]||'').join('').slice(0,3).toUpperCase();}
 function dateLabel(value){if(!value)return 'موعد غير محدد';const d=new Date(value);if(Number.isNaN(d.getTime()))return 'موعد غير محدد';return d.toLocaleString('ar-TN',{dateStyle:'medium',timeStyle:'short'});}
 function demoOdds(count){const p=1/Math.max(2,count);return (1/(p*1.05)).toFixed(2);}
