@@ -454,3 +454,13 @@ body.sports-app{background:radial-gradient(ellipse at 50% -20%,#17395b 0,#07182c
 .sports-shell .league-match-list .match-card{display:block!important;margin:0!important;min-width:0!important}
 .sports-shell .live-match-label{color:#54d6a5!important;font-weight:800!important}
 @media(max-width:680px){.sports-page-grid>.sports-shell{padding:10px!important}.sports-shell .match-view-tabs button{font-size:11px!important;padding:9px 6px!important}.sports-shell .league-match-heading{padding:11px 9px!important;font-size:12px!important}.sports-shell .league-match-list{padding:6px!important;gap:7px!important}}
+
+/* Final mobile override: hide legacy sidebar and ensure league cards render */
+@media(max-width:850px){
+ html body .sports-page-grid{display:block!important;grid-template-columns:1fr!important}
+ html body .sports-page-grid aside.sports-sidebar{display:none!important;visibility:hidden!important;width:0!important;max-width:0!important;overflow:hidden!important}
+ html body .sports-page-grid main.sports-shell{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+}
+html body .sports-shell .league-match-group{display:block!important}
+html body .sports-shell .league-match-heading{display:flex!important}
+html body .sports-shell .league-match-list{display:grid!important;grid-template-columns:1fr!important}
