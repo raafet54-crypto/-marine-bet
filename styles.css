@@ -124,3 +124,33 @@ body{font-weight:500;line-height:1.7}
  .sports-shell .sport-tab{font-size:12px;padding:10px 12px}
  .sports-shell .market-groups{grid-template-columns:1fr}
 }
+
+
+/* MARINE BET typography inspired by the clean sportsbook reference */
+.sports-app,
+.sports-app button,
+.sports-app input,
+.sports-app select,
+.sports-app textarea,
+.sports-app a,
+.sports-app small,
+.sports-app strong,
+.sports-app b,
+.sports-app span,
+.sports-app label,
+.sports-app h1,
+.sports-app h2,
+.sports-app h3,
+.sports-app h4,
+.sports-app p {
+  font-family:"Roboto","Noto Sans Arabic",Arial,sans-serif !important;
+  font-synthesis:none;
+  font-kerning:normal;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+.sports-app{font-weight:400;line-height:1.55}
+.sports-app b,.sports-app strong,.sports-app h1,.sports-app h2,.sports-app h3,.sports-app h4{font-weight:700}
+.sports-app .favorites-bar{font-size:20px!important;font-weight:700!important}
+.sports-app .favorites-bar button{font-size:23px!important;font-weight:700!important}
