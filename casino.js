@@ -3,7 +3,7 @@ window.addEventListener('error',e=>{const s=document.getElementById('catalogStat
 let games=[],category='all',favorites=new Set(),onlyFavorites=false,nextCursor=null,loading=false,selectedProvider='';
 const providerSelect=document.getElementById('providerSelect');
 const providerNames=new Set();
-function syncProviderOptions(names=[]){names.forEach(n=>{const v=String(n||'').trim();if(v)providerNames.add(v)});const keep=selectedProvider;providerSelect.innerHTML='<option value="">All Game Providers</option>'+[...providerNames].sort((a,b)=>a.localeCompare(b)).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');providerSelect.value=keep;}
+function syncProviderOptions(items=[]){items.forEach(item=>{if(item&&typeof item==='object'){const slug=String(item.slug||'').trim(),name=String(item.name||slug).trim();if(slug&&name)providerNames.add({slug,name,count:Number(item.games_count||0)});}else{const name=String(item||'').trim();if(name)providerNames.add({slug:name,name,count:0});}});const keep=selectedProvider;const list=[...providerNames].sort((a,b)=>a.name.localeCompare(b.name));providerSelect.innerHTML='<option value="">All Game Providers ('+list.length+')</option>'+list.map(p=>'<option value="'+esc(p.slug)+'">'+esc(p.name)+(p.count?' ('+p.count+')':'')+'</option>').join('');providerSelect.value=keep;}
 const grid=document.getElementById('gameGrid'),search=document.getElementById('gameSearch'),empty=document.getElementById('emptyState');
 const status=document.createElement('p');status.id='catalogStatus';status.className='catalog-status';status.textContent='جارٍ الاتصال بكتالوج DemoSlot…';grid.before(status);
 const more=document.createElement('button');more.id='loadMoreGames';more.className='favorite-filter';more.textContent='تحميل المزيد من الألعاب';more.hidden=true;grid.after(more);
@@ -11,7 +11,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function categoryOf(g){const t=String(g.type||'').toLowerCase();if(['roulette','blackjack','baccarat','poker','video-poker','bingo','keno','dice'].includes(t))return'table';if(['crash','instant','scratch'].includes(t))return'crash';return'slots'}
 function render(){
  const q=search.value.trim().toLowerCase();
- const list=games.filter(g=>(category==='all'||categoryOf(g)===category)&&(!selectedProvider||String(g.provider||'')===selectedProvider)&&(!onlyFavorites||favorites.has(String(g.id)))&&(String(g.name||'').toLowerCase().includes(q)||String(g.provider||'').toLowerCase().includes(q)));
+ const list=games.filter(g=>(category==='all'||categoryOf(g)===category)&&(!selectedProvider||String(g.provider_slug||'')===selectedProvider||String(g.provider||'')===selectedProvider)&&(!onlyFavorites||favorites.has(String(g.id)))&&(String(g.name||'').toLowerCase().includes(q)||String(g.provider||'').toLowerCase().includes(q)));
  grid.innerHTML=list.map(g=>'<article class="game-card" data-game="'+esc(g.slug)+'"><span class="game-badge">'+esc(g.provider||'DemoSlot')+'</span><button class="game-fav '+(favorites.has(String(g.id))?'active':'')+'" data-fav="'+esc(g.id)+'" aria-label="إضافة للمفضلة">'+(favorites.has(String(g.id))?'★':'☆')+'</button><div class="game-art '+(g.cover_portrait||g.cover_landscape||g.thumb?'game-image':'art-blue')+'">'+(g.cover_portrait||g.cover_landscape||g.thumb?'<img loading="lazy" src="'+esc(g.cover_portrait||g.cover_landscape||g.thumb)+'" alt="'+esc(g.name)+'">':'🎮')+'</div><h3>'+esc(g.name)+'</h3><span>Demo مجاني • '+esc(g.type||'Game')+'</span><button class="play-demo" data-play="'+esc(g.slug)+'">▶ Play</button></article>').join('');
  empty.hidden=list.length>0;more.hidden=!nextCursor;
  grid.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const id=String(b.dataset.fav);favorites.has(id)?favorites.delete(id):favorites.add(id);render()}));
@@ -25,8 +25,8 @@ async function loadCatalog(append=false){
   if(!res.ok){throw new Error(data.message||data.error||('HTTP '+res.status))}
   const incoming=Array.isArray(data.games)?data.games:[];
   games=append?games.concat(incoming):incoming;nextCursor=data.next_cursor||null;
-  syncProviderOptions([...(Array.isArray(data.providers)?data.providers:[]),...games.map(g=>g.provider)]);
-  status.textContent=games.length+' لعبة محمّلة • '+providerNames.size+' مزوّد ألعاب متاح.';
+  syncProviderOptions(Array.isArray(data.providers)?data.providers:games.map(g=>({slug:g.provider_slug||g.provider,name:g.provider,games_count:0})));
+  status.textContent=games.length+' لعبة في الصفحة الحالية • '+providerNames.size+' مزوّد ألعاب متاح في الكتالوج.';
   render();
  }catch(e){status.textContent=e.message==='setup_required'?'يلزم إعداد مفتاح DemoSlot في Supabase قبل تحميل الكتالوج.':'تعذر تحميل الكتالوج حالياً: '+e.message;grid.innerHTML='';}
  finally{loading=false;more.disabled=false;}
