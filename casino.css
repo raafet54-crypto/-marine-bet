@@ -22,3 +22,11 @@ body.game-open{overflow:hidden}
 .game-overlay>.demoslot-credit{flex:0 0 auto;margin:0;padding:7px;background:#091a2d}
 @keyframes gameOverlayIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @media(max-width:760px){.game-overlay-bar{min-height:50px;padding:7px 11px}.game-overlay-bar strong{font-size:12px}.game-overlay-close{padding:8px 11px;font-size:12px}.game-overlay-stage iframe{height:100%;width:100%}}
+
+/* Fallback: expand an inline player card to a viewport-sized game stage */
+.game-card:has(.game-player){position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;border:0!important;border-radius:0!important;background:#020914!important;display:flex!important;flex-direction:column!important;overflow:auto!important;transform:none!important;box-shadow:none!important}
+.game-card:has(.game-player) .game-player{display:flex!important;flex-direction:column!important;flex:1!important;min-height:0!important}
+.game-card:has(.game-player) .game-player iframe{width:100%!important;height:100%!important;min-height:0!important;flex:1!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important}
+.game-card:has(.game-player) .demoslot-credit{flex:0 0 auto!important;margin:0!important;padding:8px!important;background:#091a2d!important}
+.game-card:has(.game-player) .game-overlay-close{display:block}
+@supports(height:100dvh){.game-card:has(.game-player){height:100dvh!important}}
