@@ -154,3 +154,59 @@ body{font-weight:500;line-height:1.7}
 .sports-app b,.sports-app strong,.sports-app h1,.sports-app h2,.sports-app h3,.sports-app h4{font-weight:700}
 .sports-app .favorites-bar{font-size:20px!important;font-weight:700!important}
 .sports-app .favorites-bar button{font-size:23px!important;font-weight:700!important}
+
+
+/* Color theme inspired by the reference sportsbook: red canvas, light cards, dark favorites */
+:root{
+ --navy:#101010;
+ --navy2:#1b1b1b;
+ --panel:#eeeeee;
+ --blue:#34383d;
+ --bright:#d6a91d;
+ --cyan:#d6a91d;
+ --white:#17191c;
+ --muted:#62666b;
+ --line:rgba(0,0,0,.12);
+ --gold:#d9ae28;
+}
+body.sports-app{background:#a90008!important;color:#f7f7f7!important}
+.demo-strip{background:#123a61!important;color:#dbeeff!important;border-bottom:1px solid #315e83!important}
+.mobile-topbar{background:#111!important;border-bottom:1px solid #333!important}
+.mini-brand,.mini-brand:visited{color:#fff!important}
+.mini-brand i{color:#e1bd4a!important}
+.brand-mark{background:#222!important;border-color:#b88e21!important;color:#e1bd4a!important}
+.top-actions a,.top-actions button{background:#292929!important;border-color:#555!important;color:#f2cf55!important}
+.main-icons{background:#e7e7e7!important;border-bottom:1px solid #c9c9c9!important}
+.main-icons a,.main-icons a:visited{color:#25282c!important}
+.main-icons a.active{color:#9b0008!important}
+.sports-shell{color:#fff!important}
+.league-toolbar,.match-toolbar{color:#fff!important}
+.demo-pill{color:#f1d06a!important;border-color:#b28a2b!important}
+.favorites-bar{background:#111!important;color:#f5f5f5!important;border-radius:9px!important}
+.favorites-bar button{color:#eee!important}
+.sports-shell .sport-tabs{background:#e8e8e8!important;border-radius:10px!important;padding:12px 8px!important}
+.sports-shell .sport-tab{background:#e6e6e6!important;border:1px solid #c7c7c7!important;color:#333!important}
+.sports-shell .sport-tab.active{background:#d2d2d2!important;border-color:#a9a9a9!important;color:#111!important}
+.sports-shell .match-card{background:#ededed!important;border:1px solid #c9c9c9!important;color:#202226!important;box-shadow:0 2px 7px rgba(0,0,0,.12)!important}
+.sports-shell .match-meta{color:#656a70!important}
+.sports-shell .team{color:#17191c!important}
+.sports-shell .team-badge{background:#d4d4d4!important;color:#242424!important}
+.sports-shell .versus{color:#777!important}
+.sports-shell .favorite-match{color:#9b780f!important}
+.sports-shell .quick-odd,.sports-shell .market{background:#383c40!important;border:1px solid #50555a!important;color:#fff!important}
+.sports-shell .quick-odd b,.sports-shell .market b{color:#f4d16a!important}
+.sports-shell .quick-odd small,.sports-shell .market small{color:#d5d8db!important}
+.sports-shell .expand-markets{background:#e2e2e2!important;border:1px solid #c5c5c5!important;color:#25282c!important}
+.sports-shell .market-group{background:#f1f1f1!important;border:1px solid #c9c9c9!important;color:#202226!important}
+.sports-shell .market-option{background:#fff!important;border:1px solid #d0d0d0!important;color:#272a2e!important}
+.sports-shell .market-option b{color:#9b780f!important}
+.sports-shell .slip-panel{background:#f0f0f0!important;border:1px solid #c8c8c8!important;color:#202226!important}
+.sports-shell .slip-panel .slip-empty,.sports-shell .slip-panel small,.sports-shell .slip-panel label{color:#60656a!important}
+.sports-shell .stake-area input{background:#fff!important;border:1px solid #c7c7c7!important;color:#222!important}
+.sports-shell .simulate-btn{background:#a90008!important;color:#fff!important}
+.sports-shell .footer-note{color:#f0dede!important}
+@media(max-width:520px){
+ .sports-shell .sport-tabs{border-radius:9px!important}
+ .sports-shell .match-card{border-radius:10px!important}
+ .sports-shell .quick-odd{background:#383c40!important}
+}
