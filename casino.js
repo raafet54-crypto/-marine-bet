@@ -89,33 +89,6 @@ async function launch(slug,button){
   if(activeGameOverlay){stage.textContent='تعذر تشغيل اللعبة: '+e.message;const retry=document.createElement('button');retry.className='game-overlay-close';retry.textContent='إغلاق';retry.addEventListener('click',closeGameOverlay);stage.append(retry);}
  }
 }
-let freeDemoOverlay=null;
-function closeFreeDemo(){
- if(!freeDemoOverlay)return;
- const old=freeDemoOverlay;freeDemoOverlay=null;
- if(document.fullscreenElement===old&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
- old.remove();document.body.classList.remove('game-open');
- document.removeEventListener('keydown',freeDemoEscape);
-}
-function freeDemoEscape(e){if(e.key==='Escape')closeFreeDemo();}
-function launchFreeDemo(){
- if(freeDemoOverlay)return;
- const overlay=document.createElement('section');overlay.className='game-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- const bar=document.createElement('div');bar.className='game-overlay-bar';
- const title=document.createElement('strong');title.textContent='Gates of Olympus — FreeDemo.Games';
- const close=document.createElement('button');close.type='button';close.className='game-overlay-close';close.textContent='✕ إغلاق';close.addEventListener('click',closeFreeDemo);
- bar.append(title,close);
- const stage=document.createElement('div');stage.className='game-overlay-stage freedemo-stage';
- const widget=document.createElement('div');widget.className='freedemo-game-widget';widget.dataset.gameSlug='gates-of-olympus';stage.append(widget);
- const credit=document.createElement('p');credit.className='demoslot-credit';credit.innerHTML='Free demo by <a href="https://freedemo.games/" target="_blank" rel="noopener">FreeDemo.Games</a>';
- overlay.append(bar,stage,credit);document.body.append(overlay);freeDemoOverlay=overlay;document.body.classList.add('game-open');
- document.addEventListener('keydown',freeDemoEscape);close.focus();
- if(overlay.requestFullscreen)overlay.requestFullscreen().catch(()=>{});
- const script=document.createElement('script');script.async=true;script.src='https://api.freedemo.games/assets/widget/v1/js/game.widget.js?v=20261006_1';
- script.onerror=()=>{if(freeDemoOverlay)stage.textContent='تعذر تحميل مشغل FreeDemo. تحقق من اتصالك أو من سماح النطاق.';};
- document.body.append(script);
-}
-document.getElementById('playFreeDemo')?.addEventListener('click',launchFreeDemo);
 document.getElementById('categories').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.category;document.querySelectorAll('#categories button').forEach(x=>x.classList.toggle('active',x===b));render()}));
 search.addEventListener('input',render);
 providerSelect.addEventListener('change',()=>{selectedProvider=providerSelect.value;render()});
