@@ -494,3 +494,15 @@ html body .sports-shell .league-match-list{display:grid!important;grid-template-
 .sports-shell .match-card:has(.expand-markets[aria-expanded="true"]) .market-filter-tabs,
 .sports-shell .match-card:has(.expand-markets[aria-expanded="true"]) .market-groups{display:flex!important}
 .sports-shell .match-card:has(.expand-markets[aria-expanded="true"]) .market-groups{display:grid!important}
+
+
+/* Slightly larger, clearer general typography on the sports page */
+@media(max-width:680px){
+ .sports-shell .match-meta{font-size:10px!important;line-height:1.55!important}
+ .sports-shell .team{font-size:11px!important}
+ .sports-shell .quick-odd{font-size:10px!important}
+ .sports-shell .quick-odd b{font-size:11px!important}
+ .sports-shell .league-match-heading{font-size:13px!important}
+ .sports-shell .league-heading-count{font-size:11px!important}
+ .sports-shell .match-toolbar b,.sports-shell .league-toolbar b{font-size:15px!important}
+}
