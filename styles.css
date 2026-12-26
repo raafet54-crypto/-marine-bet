@@ -284,3 +284,62 @@ body.sports-app{background:#a90008!important;color:#f7f7f7!important}
  .sports-shell .quick-odd{font-size:9px}
  .sports-shell .quick-odd b{font-size:11px}
 }
+
+
+/* Mobile follows the same two-column sportsbook composition as the supplied reference */
+@media(max-width:680px){
+ .sports-page-grid{
+   display:grid!important;
+   grid-template-columns:clamp(108px,29vw,168px) minmax(0,1fr)!important;
+   gap:6px!important;
+   padding:7px 6px 24px!important;
+   align-items:start!important;
+ }
+ .sports-sidebar{display:flex!important;gap:7px!important;min-width:0!important}
+ .sidebar-section{border-radius:5px!important}
+ .sidebar-section h3{font-size:10px!important;padding:7px 5px!important}
+ .league-list,.sidebar-sports{max-height:58vh!important;overflow:auto!important}
+ .league-item,.sidebar-sport{min-height:29px!important;padding:5px 4px!important;gap:4px!important;font-size:9px!important;line-height:1.25!important}
+ .league-item span,.sidebar-sport span{width:14px!important;font-size:10px!important}
+ .league-item b,.sidebar-sport b{font-size:9px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sports-shell{min-width:0!important;width:100%!important}
+ .brand-promo{height:62px!important}
+ .promo-copy strong{font-size:16px!important}
+ .promo-copy span{font-size:7px!important;letter-spacing:1.5px!important}
+ .promo-ball{font-size:28px!important}
+ .mobile-topbar{min-height:54px!important;padding:5px 7px!important}
+ .brand-logo{width:43px!important;height:43px!important}
+ .mini-brand b{font-size:13px!important}
+ .mini-brand small{font-size:8px!important}
+ .top-actions{gap:3px!important}
+ .top-actions a,.top-actions button{width:29px!important;height:30px!important;font-size:14px!important}
+ .main-icons{justify-content:space-around!important;gap:1px!important;padding:5px 2px!important}
+ .main-icons a{min-width:0!important;flex:1!important;font-size:9px!important;gap:2px!important}
+ .main-icons svg{width:18px!important;height:18px!important}
+ .main-icons small{font-size:9px!important}
+ .sports-shell .league-toolbar{padding:7px 5px!important;font-size:13px!important}
+ .sports-shell .league-toolbar b{font-size:14px!important}
+ .sports-shell .date-filter{display:flex!important;gap:3px!important;padding:5px!important;margin-bottom:6px!important}
+ .sports-shell .date-filter button{min-width:0!important;flex:1!important;padding:7px 2px!important;font-size:9px!important}
+ .sports-shell .favorites-bar{padding:10px 8px!important;font-size:14px!important;margin-bottom:6px!important}
+ .sports-shell .favorites-bar button{font-size:16px!important}
+ .sports-shell .sport-tabs{display:flex!important;overflow-x:auto!important;gap:4px!important;padding:6px 4px!important;margin-bottom:7px!important}
+ .sports-shell .sport-tab{flex:0 0 auto!important;padding:7px 8px!important;font-size:9px!important}
+ .sports-shell .match-toolbar{padding:7px!important;margin:7px 0 5px!important;font-size:12px!important}
+ .sports-shell .matches{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+ .sports-shell .match-card{padding:7px 6px!important;border-radius:5px!important;min-width:0!important}
+ .sports-shell .match-meta{font-size:8px!important;line-height:1.35!important;overflow-wrap:anywhere}
+ .sports-shell .teams{gap:3px!important;margin:5px 0!important;flex-wrap:wrap!important}
+ .sports-shell .team{font-size:9px!important;max-width:42%!important}
+ .sports-shell .team-badge{font-size:8px!important;padding:3px!important}
+ .sports-shell .quick-market-row{display:flex!important;gap:3px!important;margin:5px 0!important}
+ .sports-shell .quick-odd{min-width:0!important;flex:1!important;padding:6px 3px!important;font-size:8px!important}
+ .sports-shell .quick-odd b{font-size:10px!important}
+ .sports-shell .quick-odd small{font-size:8px!important}
+ .sports-shell .expand-markets{font-size:9px!important;padding:6px!important}
+ .sports-shell .market-groups{grid-template-columns:1fr!important}
+ .sports-shell .market-group{padding:6px!important}
+ .sports-shell .market-option{font-size:9px!important;padding:6px!important}
+ .sports-shell .slip-panel{padding:8px!important;margin-top:8px!important}
+ .sports-shell .footer-note{font-size:8px!important}
+}
