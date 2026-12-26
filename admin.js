@@ -44,10 +44,6 @@ async function verifyAndLoad(session) {
   currentAdmin = data
   $('adminIdentity').textContent = 'مرحباً، ' + (data.username || 'ADMIN')
   showDashboard(true)
-  if (data.is_active !== true) {
-    $('dashboard').innerHTML = '<section class="notice"><h2>تم تسجيل الدخول بنجاح</h2><p>حساب المدير غير نشط حالياً. يمكنك فتح حسابك، لكن أدوات الإدارة والعمليات الحساسة متوقفة حتى يعيد مدير نشط تفعيل الحساب.</p></section>'
-    return
-  }
   await refreshData()
 }
 async function refreshData() {
