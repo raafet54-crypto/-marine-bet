@@ -65,3 +65,62 @@ html,body,button,input,select,textarea{
 body{font-weight:500;line-height:1.7}
 .favorites-bar{font-size:17px;font-weight:700}
 .favorites-bar button{font-size:21px;font-weight:700}
+
+
+/* Current sports page structure: restore branded navigation and readable type */
+.sports-app{background:#061326;color:#f4f8ff;font-family:"Cairo",Tahoma,Arial,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.sports-app a{color:inherit;text-decoration:none}
+.mobile-topbar{min-height:76px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#071629;border-bottom:1px solid rgba(130,177,225,.18)}
+.mini-brand{display:flex;align-items:center;gap:10px;color:#f4f8ff!important;text-decoration:none!important}
+.mini-brand .brand-mark{flex:0 0 43px}
+.mini-brand b{display:block;font-size:18px;letter-spacing:.7px}
+.mini-brand i{font-style:normal;color:#f4c45b}
+.mini-brand small{display:block;color:#9bb0c8;font-size:10px;letter-spacing:1.5px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-actions a,.top-actions button{width:37px;height:37px;display:grid;place-items:center;border:1px solid #244765;border-radius:9px;background:#0c2945;color:#f4c45b;font-size:17px;text-decoration:none}
+.main-icons{display:flex;justify-content:space-around;align-items:center;gap:5px;padding:9px 6px;background:#0a1d32;border-bottom:1px solid rgba(130,177,225,.16)}
+.main-icons a{min-width:54px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#9bb0c8;text-decoration:none;font-size:19px}
+.main-icons a small{font-size:10px;color:inherit}
+.main-icons a.active{color:#f4c45b}
+.sports-shell{max-width:1100px;margin:0 auto;padding:12px 14px 36px}
+.league-toolbar,.match-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;color:#f4f8ff}
+.league-toolbar>div{display:flex;align-items:center;gap:8px}
+.league-toolbar b,.match-toolbar b{font-size:18px;font-weight:800}
+.league-toolbar small,.match-toolbar span{font-size:12px;color:#9bb0c8}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#35d49a;box-shadow:0 0 9px #35d49a}
+.demo-pill{font-size:11px;color:#f4c45b;border:1px solid #80652e;border-radius:14px;padding:4px 9px}
+.sports-shell .favorites-bar{font-size:19px;font-weight:800;padding:16px 18px;min-height:58px}
+.sports-shell .favorites-bar button{font-size:23px}
+.sports-shell .sport-tabs{display:flex;gap:9px;overflow-x:auto;padding:7px 1px 13px;scrollbar-width:thin}
+.sports-shell .sport-tab{flex:0 0 auto;white-space:nowrap;background:#0c2038;border:1px solid rgba(130,177,225,.2);color:#b8c9dc;border-radius:10px;padding:11px 15px;font:inherit;font-size:13px}
+.sports-shell .sport-tab.active{background:#0d3d67;border-color:#2487c5;color:#fff}
+.sports-shell .matches{display:grid;gap:13px;margin-top:8px}
+.sports-shell .match-card{background:linear-gradient(145deg,#102943,#0a1d32);border:1px solid #1a3a59;border-radius:13px;padding:15px;display:block}
+.sports-shell .match-meta{font-size:12px;line-height:1.9;color:#83bde5}
+.sports-shell .teams{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}
+.sports-shell .team{font-size:13px;font-weight:700}
+.sports-shell .quick-market-row{display:flex;gap:7px;margin:12px 0}
+.sports-shell .quick-odd{min-width:0;flex:1;font-size:12px;padding:10px 8px}
+.sports-shell .quick-odd b{font-size:14px}
+.sports-shell .expand-markets{width:100%;border:1px solid #27618c;background:#0b3558;color:#b8ddf7;border-radius:8px;padding:10px 12px;font:inherit;font-size:12px}
+.sports-shell .market-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.sports-shell .market-group{background:#0b2037;border:1px solid #234664;border-radius:10px;padding:11px}
+.sports-shell .market-group h4{font-size:13px;margin:0 0 9px}
+.sports-shell .market-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.sports-shell .market-option{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px;border:1px solid #254766;border-radius:8px;background:#0a1d32;color:#c4d8eb;font:inherit}
+.sports-shell .market-option span{font-size:12px}
+.sports-shell .market-option b{font-size:13px;color:#f4c45b}
+.sports-shell .slip-panel{margin-top:18px;background:#0b1e34;border:1px solid rgba(130,177,225,.18);border-radius:13px;padding:16px}
+.sports-shell .slip-head h3{font-size:17px}
+.sports-shell .footer-note{padding:18px 4px;color:#91a8c0;font-size:12px;line-height:1.9}
+@media(max-width:520px){
+ .mobile-topbar{min-height:72px;padding:9px 12px}
+ .mini-brand b{font-size:16px}
+ .main-icons a small{font-size:10px}
+ .sports-shell{padding-inline:10px}
+ .sports-shell .favorites-bar{font-size:20px;padding:17px 16px}
+ .sports-shell .favorites-bar button{font-size:24px}
+ .sports-shell .sport-tabs{gap:8px}
+ .sports-shell .sport-tab{font-size:12px;padding:10px 12px}
+ .sports-shell .market-groups{grid-template-columns:1fr}
+}
