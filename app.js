@@ -3,7 +3,7 @@ const SUPABASE_URL='https://gujmjxiadqqybrvreqzn.supabase.co';
 const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all',activeView='all',collapsedLeagues=new Set();
+let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},modelOddsByMatch={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all',activeView='all',collapsedLeagues=new Set();
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,6 +38,13 @@ async function loadMatches(silent=false){
    .in('status',['upcoming','live']).order('starts_at',{ascending:true});
   if(error)throw error;
   matchesCache=(data||[]).filter(m=>m.sports?.slug);
+  modelOddsByMatch={};
+  const modelIds=matchesCache.filter(m=>m.status==='upcoming').map(m=>m.id);
+  if(modelIds.length){
+   const {data:modelRows,error:modelError}=await supabase.rpc('get_match_model_odds',{p_match_ids:modelIds});
+   if(modelError){console.warn('Model odds unavailable:',modelError.message);}
+   else (modelRows||[]).forEach(row=>{(modelOddsByMatch[row.match_id]??={})[row.market_type]??=[];modelOddsByMatch[row.match_id][row.market_type][row.selection_index-1]=row;});
+  }
   const leagueBox=document.getElementById('leagueList');
   if(leagueBox){const leagues=[...new Set(matchesCache.map(m=>m.competition).filter(Boolean))].slice(0,18);leagueBox.innerHTML=leagues.length?leagues.map(name=>'<div class="league-item"><span>🏆</span><b>'+esc(name)+'</b></div>').join(''):'<div class="league-empty">لا توجد بطولات متاحة حالياً</div>';}
   document.getElementById('matchesStat').textContent=String(matchesCache.length);
@@ -46,13 +53,18 @@ async function loadMatches(silent=false){
  }catch(error){console.error(error);connectionState('تعذر تحميل البيانات');if(!silent)matchesEl.innerHTML='<div class="slip-empty">تعذر تحميل المباريات أو قوالب الأسواق. أعد المحاولة بعد التحقق من الاتصال والصلاحيات.</div>';}
 }
 function getMarkets(match){
- const stored=(match.markets||[]).filter(m=>m.active&&(m.selections||[]).some(s=>s.active));
- if(stored.length)return stored.map(m=>({...m,isTemplate:false,selections:m.selections.filter(s=>s.active)}));
+ const model=modelOddsByMatch[match.id]||{};
  const templates=templatesBySport[match.sports.id]||[];
- return templates.map(t=>{
-  let choices=Array.isArray(t.selections)?t.selections:[];
-  return {...t,isTemplate:true,active:true,selections:choices.map((name,index)=>({id:'tpl-'+match.id+'-'+t.id+'-'+index,name:String(name),odds:demoOdds(choices.length),active:true,odds_mode:'auto'}))};
- });
+ const supported=match.sports.slug==='football'?new Set(['match_result_1x2']):new Set(['match_winner']);
+ return templates.filter(t=>supported.has(t.market_type)&&Array.isArray(model[t.market_type])&&model[t.market_type].length===t.selections.length)
+  .map(t=>({...t,isTemplate:true,active:true,modelBased:true,selections:t.selections.map((name,index)=>({
+   id:'model-'+match.id+'-'+t.id+'-'+index,name:String(name),
+   odds:model[t.market_type][index].decimal_odds,
+   probability:model[t.market_type][index].probability,
+   sample_size:model[t.market_type][index].sample_size,
+   confidence:model[t.market_type][index].confidence,
+   active:true,odds_mode:'model'
+  }))}));
 }
 function renderMatches(){
  const list=matchesCache.filter(m=>{
