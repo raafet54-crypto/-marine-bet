@@ -30,13 +30,6 @@ async function loadCatalog(append=false){
 let activeGameOverlay=null;
 function closeGameOverlay(){
  if(!activeGameOverlay)return;
- activeGameOverlay.remove();activeGameOverlay=null;document.body.classList.remove('game-open');
- document.removeEventListener('keydown',onGameEscape);
-}
-function onGameEscape(e){if(e.key==='Escape')closeGameOverlay();}
-let activeGameOverlay=null;
-function closeGameOverlay(){
- if(!activeGameOverlay)return;
  const old=activeGameOverlay;activeGameOverlay=null;
  if(document.fullscreenElement===old&&document.exitFullscreen){document.exitFullscreen().catch(()=>{});}
  old.remove();document.body.classList.remove('game-open');
