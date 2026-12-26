@@ -38,6 +38,8 @@ async function loadMatches(){
    .in('status',['upcoming','live']).order('starts_at',{ascending:true});
   if(error)throw error;
   matchesCache=(data||[]).filter(m=>m.sports?.slug);
+  const leagueBox=document.getElementById('leagueList');
+  if(leagueBox){const leagues=[...new Set(matchesCache.map(m=>m.competition).filter(Boolean))].slice(0,18);leagueBox.innerHTML=leagues.length?leagues.map(name=>'<div class="league-item"><span>🏆</span><b>'+esc(name)+'</b></div>').join(''):'<div class="league-empty">لا توجد بطولات متاحة حالياً</div>';}
   document.getElementById('matchesStat').textContent=String(matchesCache.length);
   connectionState('متصل • '+matchesCache.length+' مباراة',true);
   renderMatches();
