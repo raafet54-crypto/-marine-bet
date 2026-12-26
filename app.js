@@ -74,9 +74,9 @@ function renderMatches(){
     </div>
     <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>
     <div class="quick-market-row">${(markets.find(g=>/1x2|winner|moneyline/i.test((g.market_type||"")+" "+g.name))?.selections||[]).slice(0,3).map(s=>`<button class="quick-odd" data-selection="${esc(s.id)}" data-match="${m.id}" data-market="1X2" data-label="${esc(s.name)}" data-odd="${esc(s.odds)}"><span>${esc(s.name)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`).join("")}</div>
-    <button class="expand-markets" data-expand="${m.id}">${expandedMatch===String(m.id)?'إخفاء الأسواق':marketLabel}　⌄</button>
+    <div class="expand-markets markets-always-visible">${marketLabel} — جميع الاحتمالات</div>
    </div>
-   ${expandedMatch===String(m.id)?(markets.length?`<div class="market-groups">${markets.map(g=>`
+   ${markets.length?`<div class="market-groups">${markets.map(g=>`
     <section class="market-group">
      <h4>${esc(g.name)} <span class="market-source-label">${g.isTemplate?'سوق محاكاة':'سوق MARINE BET'}</span></h4>
      <div class="market-options">${g.selections.map(s=>{
@@ -88,7 +88,7 @@ function renderMatches(){
        <span>${esc(label)}</span><b>${Number(s.odds).toFixed(2)}</b>
       </button>`;
      }).join('')}</div>
-    </section>`).join('')}</div>`:'<div class="slip-empty">لا توجد أسواق جاهزة لهذه المباراة بعد.</div>') : ''}
+    </section>`).join('')}</div>`:'<div class="slip-empty">لا توجد أسواق جاهزة لهذه المباراة بعد.</div>'}
   </article>`;
  }).join('');
  matchesEl.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{const id=String(b.dataset.favorite);favorites.has(id)?favorites.delete(id):favorites.add(id);renderMatches();}));
