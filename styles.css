@@ -343,3 +343,70 @@ body.sports-app{background:#a90008!important;color:#f7f7f7!important}
  .sports-shell .slip-panel{padding:8px!important;margin-top:8px!important}
  .sports-shell .footer-note{font-size:8px!important}
 }
+
+
+/* MARINE BET modern premium sportsbook refresh — navy, gold and clean cards */
+:root{--navy:#061326;--navy2:#0b2039;--panel:#102844;--bright:#e8bd55;--cyan:#9bc9e8;--gold:#e8bd55;--line:rgba(151,185,218,.18)}
+body.sports-app{background:radial-gradient(ellipse at 50% -20%,#17395b 0,#07182c 45%,#04101f 100%)!important;color:#f4f7fb!important}
+.demo-strip{background:#091d33!important;color:#e8bd55!important;border-bottom:1px solid rgba(232,189,85,.28)!important}
+.mobile-topbar{background:rgba(5,18,34,.97)!important;border-bottom:1px solid rgba(232,189,85,.22)!important}
+.brand-promo{height:82px!important;background:radial-gradient(ellipse at 50% 120%,#173b5d 0,#0b2039 48%,#061326 100%)!important;border-bottom:1px solid rgba(232,189,85,.35)!important}
+.promo-copy strong{color:#f1cb70!important;text-shadow:0 2px 16px #000!important}
+.promo-copy span{color:#b7c9db!important}
+.promo-glow{background:linear-gradient(90deg,transparent,#e8bd55,transparent)!important}
+.main-icons{background:#0a1b30!important;border-bottom:1px solid var(--line)!important}
+.main-icons a,.main-icons a:visited{color:#a9bbce!important}
+.main-icons a.active{color:#f0c765!important}
+.sports-page-grid{gap:12px!important;padding:12px!important}
+.sidebar-section{background:#0c2139!important;color:#eaf0f7!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 8px 24px #0002!important}
+.sidebar-section h3{background:#102b48!important;color:#f1cb70!important;border-bottom:1px solid var(--line)!important}
+.league-item,.sidebar-sport{background:#0b2038!important;color:#d6e0eb!important;border-bottom:1px solid rgba(151,185,218,.1)!important}
+.league-item:hover,.sidebar-sport:hover,.sidebar-sport.active{background:#173653!important;color:#f1cb70!important}
+.sports-shell{color:#f4f7fb!important}
+.league-toolbar,.match-toolbar{color:#f4f7fb!important}
+.sports-shell .match-toolbar{background:#102844!important;border:1px solid var(--line)!important;border-radius:10px!important}
+.demo-pill{color:#f1cb70!important;border-color:rgba(232,189,85,.4)!important;background:rgba(232,189,85,.07)!important}
+.date-filter{background:#0b2038!important;border:1px solid var(--line)!important;border-radius:10px!important}
+.date-filter button{background:#102844!important;color:#c5d2df!important;border-color:#27435f!important;border-radius:8px!important}
+.date-filter button.active{background:#e8bd55!important;color:#101b29!important;border-color:#e8bd55!important}
+.favorites-bar{background:#102844!important;color:#f1cb70!important;border:1px solid var(--line)!important}
+.favorites-bar button{color:#f1cb70!important}
+.sports-shell .sport-tabs{background:#0b2038!important;border:1px solid var(--line)!important;border-radius:11px!important}
+.sports-shell .sport-tab{background:#102844!important;border:1px solid #294764!important;color:#c5d2df!important;border-radius:8px!important}
+.sports-shell .sport-tab.active{background:linear-gradient(135deg,#d9ad48,#f1d27f)!important;border-color:#e8bd55!important;color:#172235!important;font-weight:700!important}
+.sports-shell .match-card{background:linear-gradient(145deg,#102a45,#0a1d32)!important;border:1px solid rgba(135,174,211,.2)!important;border-radius:13px!important;color:#f4f7fb!important;box-shadow:0 8px 22px #0003!important}
+.sports-shell .match-card:hover{border-color:rgba(232,189,85,.48)!important}
+.sports-shell .match-meta{color:#9db9d3!important}
+.sports-shell .team{color:#f4f7fb!important}
+.sports-shell .team-badge{background:#1b3c5c!important;color:#f1cb70!important}
+.sports-shell .versus{color:#8da7c0!important}
+.sports-shell .favorite-match{color:#b4a06e!important}
+.sports-shell .favorite-match.saved{color:#f1cb70!important}
+.sports-shell .quick-odd,.sports-shell .market{background:#1a344e!important;border:1px solid #34516c!important;color:#e8eef5!important;border-radius:8px!important}
+.sports-shell .quick-odd b,.sports-shell .market b,.sports-shell .market-option b{color:#f1cb70!important}
+.sports-shell .expand-markets{background:rgba(232,189,85,.1)!important;border:1px solid rgba(232,189,85,.45)!important;color:#f1cb70!important;border-radius:8px!important;font-weight:700!important}
+.sports-shell .market-group{background:#0b2038!important;border:1px solid rgba(135,174,211,.2)!important;border-radius:10px!important;color:#edf3f8!important}
+.sports-shell .market-group h4{color:#f1cb70!important}
+.sports-shell .market-option{background:#142d47!important;border:1px solid #294764!important;color:#e6edf5!important;border-radius:8px!important}
+.sports-shell .market-option:hover,.sports-shell .market-option.selected{background:#1d4667!important;border-color:#e8bd55!important}
+.sports-shell .slip-panel{background:#0b2038!important;border:1px solid var(--line)!important;border-radius:12px!important;color:#edf3f8!important}
+.sports-shell .slip-panel .slip-empty,.sports-shell .slip-panel small,.sports-shell .slip-panel label{color:#a8bbce!important}
+.sports-shell .stake-area input{background:#061629!important;border:1px solid #34516c!important;color:#fff!important}
+.sports-shell .simulate-btn{background:linear-gradient(110deg,#b88a2c,#edca70)!important;color:#172235!important}
+.sports-shell .footer-note{color:#9db2c8!important}
+@media(max-width:680px){
+ .sports-page-grid{grid-template-columns:clamp(112px,29vw,170px) minmax(0,1fr)!important;gap:7px!important;padding:8px 6px 22px!important}
+ .sports-sidebar{display:flex!important;gap:7px!important}
+ .brand-promo{height:64px!important}
+ .promo-copy strong{font-size:16px!important}
+ .promo-copy span{font-size:7px!important}
+ .promo-ball{font-size:27px!important}
+ .sports-shell .match-card{padding:8px!important;border-radius:9px!important}
+ .sports-shell .match-meta{font-size:9px!important;line-height:1.5!important}
+ .sports-shell .team{font-size:10px!important}
+ .sports-shell .quick-odd{padding:7px 4px!important;font-size:9px!important}
+ .sports-shell .quick-odd b{font-size:10px!important}
+ .sports-shell .market-group{padding:7px!important}
+ .sports-shell .market-option{min-height:40px!important;padding:6px!important}
+ .sports-shell .market-option span{font-size:9px!important}
+}
