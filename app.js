@@ -13,7 +13,7 @@ function dateLabel(value){if(!value)return 'موعد غير محدد';const d=ne
 function demoOdds(count){const p=1/Math.max(2,count);return (1/(p*1.05)).toFixed(2);}
 async function loadSportsCatalog(){
  const {data,error}=await supabase.from('sports').select('id,name,slug,active').eq('active',true).order('name');
- if(error)throw error;sportCatalog=data||[];
+ if(error)throw error;sportCatalog=(data||[]).sort((x,y)=>x.slug==='football'?-1:y.slug==='football'?1:String(x.name||'').localeCompare(String(y.name||''),'ar'));
  const tabs=document.getElementById('sportTabs');
  tabs.innerHTML=sportCatalog.map(s=>'<button class="sport-tab" role="tab" data-sport="'+esc(s.slug)+'">'+(sportIcons[s.slug]||'🏅')+' '+esc(s.name)+'</button>').join('');
  if(!sportCatalog.some(s=>s.slug===activeSport))activeSport=sportCatalog.find(s=>s.slug==='football')?.slug||sportCatalog[0]?.slug;
