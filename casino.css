@@ -36,3 +36,9 @@ body.game-open{overflow:hidden}
 .game-overlay:fullscreen{width:100%!important;height:100%!important;inset:0!important;background:#000!important}
 .game-overlay-stage{flex:1 1 auto!important;min-height:0!important;width:100%!important;display:flex!important;background:#000!important}
 .game-overlay-stage iframe{display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;border:0!important}
+
+.provider-filter{display:flex;align-items:center;gap:14px;margin:14px 0 18px;padding:12px 14px;border:1px solid rgba(232,189,85,.22);border-radius:10px;background:#0b1e33;color:#dce5ef}
+.provider-filter label{flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.5px;color:#e8bd55}
+.provider-filter select{flex:1;min-width:0;width:100%;padding:12px 14px;border:1px solid #344963;border-radius:8px;background:#f8fafc;color:#27364a;font:inherit;font-size:14px;outline:none}
+.provider-filter select:focus{border-color:#e8bd55;box-shadow:0 0 0 2px rgba(232,189,85,.18)}
+@media(max-width:480px){.provider-filter{gap:9px;padding:10px}.provider-filter label{font-size:10px}.provider-filter select{font-size:12px;padding:11px 9px}}
