@@ -11,3 +11,14 @@
 .demoslot-credit{margin:8px 2px 2px;color:#aabbd0;font-size:10px;text-align:center}
 .demoslot-credit a{color:#e8bd55}
 @media(max-width:760px){.game-art.game-image{height:160px}}
+
+body.game-open{overflow:hidden}
+.game-overlay{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#020914;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:gameOverlayIn .18s ease-out}
+.game-overlay-bar{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#091a2d;border-bottom:1px solid rgba(232,189,85,.35);color:#fff}
+.game-overlay-bar strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-overlay-close{flex:0 0 auto;border:1px solid #8c7137;border-radius:8px;background:#142b45;color:#f2d27d;padding:9px 14px;font-weight:700;cursor:pointer}
+.game-overlay-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+.game-overlay-stage iframe{width:100%;height:100%;min-height:0;border:0;display:block;background:#000}
+.game-overlay>.demoslot-credit{flex:0 0 auto;margin:0;padding:7px;background:#091a2d}
+@keyframes gameOverlayIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@media(max-width:760px){.game-overlay-bar{min-height:50px;padding:7px 11px}.game-overlay-bar strong{font-size:12px}.game-overlay-close{padding:8px 11px;font-size:12px}.game-overlay-stage iframe{height:100%;width:100%}}
