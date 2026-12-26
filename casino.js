@@ -26,15 +26,28 @@ async function loadCatalog(append=false){
  }catch(e){status.textContent=e.message==='setup_required'?'يلزم إعداد مفتاح DemoSlot في Supabase قبل تحميل الكتالوج.':'تعذر تحميل الكتالوج حالياً: '+e.message;grid.innerHTML='';}
  finally{loading=false;more.disabled=false;}
 }
+let activeGameOverlay=null;
+function closeGameOverlay(){
+ if(!activeGameOverlay)return;
+ activeGameOverlay.remove();activeGameOverlay=null;document.body.classList.remove('game-open');
+ document.removeEventListener('keydown',onGameEscape);
+}
+function onGameEscape(e){if(e.key==='Escape')closeGameOverlay();}
 async function launch(slug,button){
  button.disabled=true;button.textContent='جارٍ التحميل…';
  try{
   const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug})});
   const data=await res.json();if(!res.ok)throw new Error(data.message||data.error||'تعذر تشغيل اللعبة');
-  const card=button.closest('.game-card');const frame=document.createElement('iframe');
-  frame.src=data.launch_url;frame.title=data.title||'Free demo';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer-when-downgrade';frame.loading='eager';frame.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:10px';
+  const overlay=document.createElement('section');overlay.className='game-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',data.title||'Free demo');
+  const bar=document.createElement('div');bar.className='game-overlay-bar';
+  const title=document.createElement('strong');title.textContent=data.title||'Free demo';
+  const close=document.createElement('button');close.type='button';close.className='game-overlay-close';close.textContent='✕ إغلاق';close.addEventListener('click',closeGameOverlay);
+  bar.append(title,close);
+  const frame=document.createElement('iframe');frame.src=data.launch_url;frame.title=data.title||'Free demo';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer-when-downgrade';frame.loading='eager';
   const credit=document.createElement('p');credit.className='demoslot-credit';credit.innerHTML='Free demo by <a href="https://www.demoslot.com/" rel="follow">DemoSlot</a>';
-  const area=document.createElement('div');area.className='game-player';area.append(frame,credit);card.replaceChildren(area);
+  const stage=document.createElement('div');stage.className='game-overlay-stage';stage.append(frame);
+  overlay.append(bar,stage,credit);document.body.append(overlay);activeGameOverlay=overlay;document.body.classList.add('game-open');
+  document.addEventListener('keydown',onGameEscape);close.focus();
  }catch(e){button.disabled=false;button.textContent='▶ Play';status.textContent='تعذر تشغيل اللعبة: '+e.message;}
 }
 document.getElementById('categories').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.category;document.querySelectorAll('#categories button').forEach(x=>x.classList.toggle('active',x===b));render()}));
