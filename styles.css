@@ -506,3 +506,19 @@ html body .sports-shell .league-match-list{display:grid!important;grid-template-
  .sports-shell .league-heading-count{font-size:11px!important}
  .sports-shell .match-toolbar b,.sports-shell .league-toolbar b{font-size:15px!important}
 }
+
+/* Match-market accordion layout inspired by the reference video */
+.sports-shell .market-groups{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.sports-shell details.market-group{padding:0;overflow:hidden;border:1px solid #205174;border-radius:9px;background:#08243b}
+.sports-shell details.market-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 13px;background:linear-gradient(100deg,#075078,#08658b);color:#f4f8ff;font-size:13px;font-weight:700;cursor:pointer}
+.sports-shell details.market-group>summary::-webkit-details-marker{display:none}
+.sports-shell details.market-group>summary:after{content:'⌄';font-size:18px;color:#bceaff;margin-inline-start:auto}
+.sports-shell details.market-group[open]>summary:after{content:'⌃'}
+.sports-shell .market-group-title{flex:0 1 auto}
+.sports-shell .market-source-label{font-size:9px;color:#b9e7fa;font-weight:500;margin-inline-start:auto;text-align:left}
+.sports-shell .market-options{padding:10px;background:#f4f7f9;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sports-shell .market-option{background:#0783ad;border:1px solid #08779c;color:#fff;border-radius:5px;min-height:48px;padding:8px 10px}
+.sports-shell .market-option span{color:#fff;font-size:12px}
+.sports-shell .market-option b{color:#fff;font-size:13px}
+.sports-shell .market-option.selected{background:#075078;border-color:#f4c45b}
+@media(max-width:520px){.sports-shell .market-groups{grid-template-columns:1fr}.sports-shell details.market-group>summary{min-height:46px}.sports-shell .market-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
