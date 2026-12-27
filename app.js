@@ -207,24 +207,24 @@ function renderSlip(){
  if(!selections.length){slipEl.className='slip-empty';slipEl.textContent='اختر احتمالين أو أكثر من مباريات مختلفة لبناء قسيمة مركبة.';}
  else{slipEl.className='';slipEl.innerHTML=selections.map(s=>`<div class="slip-item"><span><b>${esc(s.market)}</b><br>${esc(s.label)}<br><small>معامل افتراضي ${s.odd.toFixed(2)}</small></span><button data-remove="${esc(s.key)}" aria-label="حذف">×</button></div>`).join('');slipEl.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{selections=selections.filter(s=>s.key!==b.dataset.remove);renderMatches();renderSlip();}));}
  const stake=Number(document.getElementById('stake')?.value||0),btn=document.getElementById('simulateBtn');
- if(btn){btn.disabled=!(currentUser&&selections.length>=2&&selections.length<=10&&Number.isInteger(stake)&&stake>=1&&stake<=10000&&stake<=currentBalance);btn.textContent=currentUser?'تأكيد القسيمة المركبة':'سجّل الدخول للمتابعة';}
+ if(btn){btn.disabled=!(currentUser&&selections.length>=1&&selections.length<=10&&Number.isInteger(stake)&&stake>=1&&stake<=10000&&stake<=currentBalance);btn.textContent=currentUser?(selections.length===1?'تأكيد القسيمة الفردية':'تأكيد القسيمة المركبة'):'سجّل الدخول للمتابعة';}
 }
 async function placeDemoBet(){
  const message=document.getElementById('slipMessage'),btn=document.getElementById('simulateBtn');
  if(!currentUser){if(message)message.innerHTML='يجب تسجيل الدخول أولاً. <a href="login.html">تسجيل الدخول</a>';return;}
- if(selections.length<2||selections.length>10){if(message)message.textContent='أضف من 2 إلى 10 اختيارات من مباريات مختلفة.';return;}
+ if(selections.length<1||selections.length>10){if(message)message.textContent='أضف من 1 إلى 10 اختيارات.';return;}
  if(selections.some(s=>!/^\\d+$/.test(String(s.key)))){if(message)message.textContent='توجد اختيارات غير مدعومة في القسيمة؛ أزلها واختر أسواقاً محفوظة.';return;}
  const stake=Number(document.getElementById('stake')?.value||0);
  if(!Number.isInteger(stake)||stake<1||stake>10000){if(message)message.textContent='أدخل قيمة افتراضية صحيحة بين 1 و10000.';return;}
  if(stake>currentBalance){if(message)message.textContent='رصيدك الافتراضي غير كافٍ.';return;}
  if(btn){btn.disabled=true;btn.textContent='جارٍ تأكيد القسيمة المركبة...';}
- const {data,error}=await supabase.rpc('place_demo_accumulator',{p_selection_ids:selections.map(s=>Number(s.key)),p_stake:stake});
+ const {data,error}=selections.length===1?await supabase.rpc('place_demo_bet',{p_selection_id:Number(selections[0].key),p_stake:stake}):await supabase.rpc('place_demo_accumulator',{p_selection_ids:selections.map(s=>Number(s.key)),p_stake:stake});
  if(error){
   if(message)message.textContent=error.message==='Insufficient demo credits'?'رصيدك الافتراضي غير كافٍ.':error.message;
   await loadWallet();return;
  }
  selections=[];
- if(message)message.textContent='تم تسجيل القسيمة المركبة • '+data.legs+' اختيارات • المعامل الإجمالي '+Number(data.odds).toFixed(2)+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.';
+ if(message)message.textContent=selections.length===1?'تم تسجيل القسيمة الافتراضية رقم '+data.bet_id+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.':'تم تسجيل القسيمة المركبة • '+data.legs+' اختيارات • المعامل الإجمالي '+Number(data.odds).toFixed(2)+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.';
  await loadWallet();renderMatches();renderSlip();
 }
 document.getElementById('simulateBtn').addEventListener('click',placeDemoBet);
