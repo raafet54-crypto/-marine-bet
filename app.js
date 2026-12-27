@@ -42,9 +42,15 @@ async function loadMatches(silent=false){
   const nowMs=Date.now();
   matchesCache=(data||[]).filter(m=>{
    if(!m.sports?.slug)return false;
-   if(m.status==='live')return true;
-   if(!['upcoming','scheduled'].includes(m.status))return false;
    const startMs=m.starts_at?new Date(m.starts_at).getTime():NaN;
+   if(m.status==='live'){
+    // Providers can leave old fixtures marked live. Exclude stale events.
+    if(!Number.isFinite(startMs)||startMs>nowMs+30*60*1000)return false;
+    const maxLiveAgeMs=m.sports.slug==='cricket'?120*60*60*1000:
+      m.sports.slug==='tennis'?24*60*60*1000:18*60*60*1000;
+    return nowMs-startMs<=maxLiveAgeMs;
+   }
+   if(!['upcoming','scheduled'].includes(m.status))return false;
    return Number.isFinite(startMs)&&startMs>=nowMs;
   });
   modelOddsByMatch={};
