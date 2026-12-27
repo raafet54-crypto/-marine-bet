@@ -166,6 +166,48 @@ async function syncProviderOdds() {
   }
 }
 
+async function importSportsApiFixtures() {
+  const button = $('importFixturesBtn');
+  if (!button || !currentAdmin || currentAdmin.role !== 'admin' || currentAdmin.is_active === false) {
+    notify('يلزم تسجيل الدخول بحساب ADMIN نشط.');
+    return;
+  }
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = 'جارٍ جلب المباريات...';
+  try {
+    const { data, error } = await supabase.functions.invoke('sportsapipro-import-football', {
+      body: { days: 7 }
+    });
+    if (error) {
+      let detail = error.message || 'تعذر استدعاء مستورد المباريات.';
+      try {
+        if (error.context && typeof error.context.json === 'function') {
+          const payload = await error.context.json();
+          if (payload?.error) detail = payload.error;
+        }
+      } catch {}
+      throw new Error(detail);
+    }
+    if (data?.error || !data?.success) throw new Error(data?.error || 'فشل استيراد المباريات.');
+    const message = 'اكتمل الجلب: ' + number(data.inserted) + ' جديدة، ' +
+      number(data.updated) + ' محدثة، ' + number(data.skipped) + ' متجاوزة. ' +
+      'الأسواق: ' + number(data.markets_created) + '، الاختيارات الافتراضية: ' +
+      number(data.simulated_selections_created) + '.';
+    notify(message);
+    const detail = $('sportsImportMessage');
+    if (detail) detail.textContent = message + (data.provider_errors?.length ? ' تنبيه: بعض الأيام لم تُجلب.' : '');
+    await loadSportsDashboard();
+  } catch (error) {
+    const detail = $('sportsImportMessage');
+    if (detail) detail.textContent = 'فشل جلب المباريات: ' + (error.message || 'خطأ غير معروف');
+    notify('تعذر استيراد المباريات.');
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
 async function runLive2sportComparison() {
   const button = $('runLive2sportTestBtn');
   const message = $('live2sportTestMessage');
@@ -382,6 +424,19 @@ $('createDistributorForm').addEventListener('submit', async (event) => {
 $('refreshBtn').addEventListener('click', () => refreshData().then(() => notify('تم تحديث البيانات.')).catch(e => notify(e.message)))
 $('refreshAuditBtn').addEventListener('click', () => loadAuditLogs().then(() => notify('تم تحديث سجل التدقيق.')).catch(e => notify(e.message)))
 $('refreshSportsBtn').addEventListener('click', () => loadSportsDashboard().then(() => notify('تم تحديث بيانات الرياضة.')).catch(e => notify(e.message)))
+const importButton = document.createElement('button');
+importButton.id = 'importFixturesBtn';
+importButton.type = 'button';
+importButton.className = 'gold-btn';
+importButton.textContent = '＋ جلب مباريات 7 أيام';
+importButton.addEventListener('click', importSportsApiFixtures);
+$('refreshSportsBtn')?.parentElement?.insertBefore(importButton, $('refreshSportsBtn'));
+const importMessage = document.createElement('span');
+importMessage.id = 'sportsImportMessage';
+importMessage.className = 'sports-form-message';
+importMessage.setAttribute('aria-live', 'polite');
+importMessage.textContent = 'استيراد مستقل من SportsAPI Pro؛ المباريات والأسواق ستظل تجريبية.';
+$('refreshSportsBtn')?.parentElement?.appendChild(importMessage);
 $('syncOddsBtn')?.addEventListener('click', syncProviderOdds)
 $('runLive2sportTestBtn')?.addEventListener('click', runLive2sportComparison)
 $('searchInput').addEventListener('input', renderAccounts)
