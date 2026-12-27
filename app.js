@@ -34,7 +34,7 @@ async function loadMatches(silent=false){
   await loadSportsCatalog();await loadTemplates();
   // Real fixtures are read-only source data; simulated markets are layered from our own templates.
   const {data,error}=await supabase.from('matches')
-   .select('id,competition,status,home_score,away_score,minute,starts_at,demo_mode,source,sports(id,name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),markets(id,name,market_type,active,odds_mode,selections(id,name,odds,active,odds_mode))')
+   .select('id,competition,status,home_score,away_score,minute,starts_at,demo_mode,source,sports(id,name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),markets(id,name,market_type,active,odds_mode,is_simulated,odds_source,selections(id,name,odds,active,odds_mode))')
    .in('status',['upcoming','scheduled','live']).order('starts_at',{ascending:true});
   if(error)throw error;
   // Hide stale scheduled/upcoming fixtures: keep live matches, and future fixtures only.
@@ -82,7 +82,11 @@ function getMarkets(match){
    selections:g.selections.filter(s=>{
     const odd=Number(s?.odds);
     return s&&s.active===true&&Number.isFinite(odd)&&odd>1;
-   }).map(s=>({...s,odds:Number(s.odds)}))
+   }).map(s=>({
+    ...s,
+    name:String(s.name||'').replace('الفريق الأول',match.home?.name||'الفريق الأول').replace('الفريق الثاني',match.away?.name||'الفريق الثاني'),
+    odds:Number(s.odds)
+   }))
   }))
   .filter(g=>g.selections.length>0);
 
@@ -151,7 +155,7 @@ function renderMatches(){
      <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>
      <div class="quick-market-row">${(markets.find(g=>/1x2|winner|moneyline/i.test((g.market_type||'')+' '+g.name))?.selections||[]).slice(0,3).map(s=>`<button class="quick-odd" data-selection="${esc(s.id)}" data-match="${m.id}" data-market="1X2" data-label="${esc(s.name)}" data-odd="${esc(s.odds)}"><span>${esc(s.name)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`).join('')}${markets.length?'<button class="expand-markets" data-expand="'+m.id+'" aria-label="'+(show?'إغلاق جميع الاحتمالات':'عرض جميع احتمالات المباراة')+'" aria-expanded="'+show+'">'+(show?'⌃':'⌄')+'</button>':''}</div>
     </div>
-    ${markets.length?`${show?`<div class="market-filter-tabs"><button data-market-filter="all" class="${marketFilter==='all'?'active':''}">الكل</button><button data-market-filter="main" class="${marketFilter==='main'?'active':''}">الرئيسية</button><button data-market-filter="goals" class="${marketFilter==='goals'?'active':''}">الأهداف</button><button data-market-filter="first" class="${marketFilter==='first'?'active':''}">الشوط الأول</button><button data-market-filter="second" class="${marketFilter==='second'?'active':''}">الشوط الثاني</button><button data-market-filter="other" class="${marketFilter==='other'?'active':''}">أخرى</button></div>`:''}<div class="market-groups">${(show?(marketFilter==='all'?visible:filtered):[]).map(g=>`<section class="market-group"><h4>${esc(g.name)} <span class="market-source-label">${g.modelBased?'تقدير إحصائي • '+(g.selections[0]?.sample_size||0)+' مباراة سابقة':g.isTemplate?'سوق محاكاة':'سوق MARINE BET'}</span></h4><div class="market-options">${g.selections.map(s=>{const key=String(s.id),chosen=selections.some(x=>x.key===key);let label=s.name;if(label==='1')label='1 • '+(m.home?.name||'الفريق الأول');if(label==='2')label='2 • '+(m.away?.name||'الفريق الثاني');if(label==='X')label='تعادل';return `<button class="market market-option ${chosen?'selected':''}" data-selection="${esc(key)}" data-match="${m.id}" data-market="${esc(g.name)}" data-label="${esc(label)}" data-odd="${esc(s.odds)}"><span>${esc(label)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`;}).join('')}</div></section>`).join('')}</div>`:'<div class="slip-empty">لا توجد احتمالات صالحة لهذه المباراة حالياً. لن نعرض معاملات تقديرية دون سجل تاريخي كافٍ للفريقين.</div>'}
+    ${markets.length?`${show?`<div class="market-filter-tabs"><button data-market-filter="all" class="${marketFilter==='all'?'active':''}">الكل</button><button data-market-filter="main" class="${marketFilter==='main'?'active':''}">الرئيسية</button><button data-market-filter="goals" class="${marketFilter==='goals'?'active':''}">الأهداف</button><button data-market-filter="first" class="${marketFilter==='first'?'active':''}">الشوط الأول</button><button data-market-filter="second" class="${marketFilter==='second'?'active':''}">الشوط الثاني</button><button data-market-filter="other" class="${marketFilter==='other'?'active':''}">أخرى</button></div>`:''}<div class="market-groups">${(show?(marketFilter==='all'?visible:filtered):[]).map(g=>`<section class="market-group"><h4>${esc(g.name)} <span class="market-source-label">${g.is_simulated?'محاكاة • معاملات افتراضية':g.modelBased?'تقدير إحصائي • '+(g.selections[0]?.sample_size||0)+' مباراة سابقة':g.isTemplate?'سوق محاكاة':'سوق MARINE BET'}</span></h4><div class="market-options">${g.selections.map(s=>{const key=String(s.id),chosen=selections.some(x=>x.key===key);let label=s.name;if(label==='1')label='1 • '+(m.home?.name||'الفريق الأول');if(label==='2')label='2 • '+(m.away?.name||'الفريق الثاني');if(label==='X')label='تعادل';return `<button class="market market-option ${chosen?'selected':''}" data-selection="${esc(key)}" data-match="${m.id}" data-market="${esc(g.name)}" data-label="${esc(label)}" data-odd="${esc(s.odds)}"><span>${esc(label)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`;}).join('')}</div></section>`).join('')}</div>`:'<div class="slip-empty">لا توجد احتمالات صالحة لهذه المباراة حالياً. لن نعرض معاملات تقديرية دون سجل تاريخي كافٍ للفريقين.</div>'}
    </article>`;
   }).join('');
   return `<section class="league-match-group"><button class="league-match-heading" data-league-toggle="${esc(league)}" aria-expanded="${!closed}"><span class="league-heading-name">🏆 ${esc(league)}</span><span class="league-heading-count">${items.length} مباراة</span><span class="league-heading-arrow">${closed?'⌄':'⌃'}</span></button>${closed?'':`<div class="league-match-list">${cards}</div>`}</section>`;
