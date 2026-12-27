@@ -39,7 +39,7 @@ async function loadMatches(silent=false){
   if(error)throw error;
   matchesCache=(data||[]).filter(m=>m.sports?.slug);
   modelOddsByMatch={};
-  const modelIds=matchesCache.filter(m=>m.status==='upcoming').map(m=>m.id);
+  const modelIds=matchesCache.filter(m=>['upcoming','scheduled'].includes(m.status)).map(m=>m.id);
   if(modelIds.length){
    const {data:modelRows,error:modelError}=await supabase.rpc('get_match_model_odds',{p_match_ids:modelIds});
    if(modelError){console.warn('Model odds unavailable:',modelError.message);}
