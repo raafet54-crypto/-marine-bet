@@ -214,17 +214,18 @@ async function placeDemoBet(){
  if(!currentUser){if(message)message.innerHTML='يجب تسجيل الدخول أولاً. <a href="login.html">تسجيل الدخول</a>';return;}
  if(selections.length<1||selections.length>10){if(message)message.textContent='أضف من 1 إلى 10 اختيارات.';return;}
  if(selections.some(s=>!/^\\d+$/.test(String(s.key)))){if(message)message.textContent='توجد اختيارات غير مدعومة في القسيمة؛ أزلها واختر أسواقاً محفوظة.';return;}
+ const isSingle=selections.length===1;
  const stake=Number(document.getElementById('stake')?.value||0);
  if(!Number.isInteger(stake)||stake<1||stake>10000){if(message)message.textContent='أدخل قيمة افتراضية صحيحة بين 1 و10000.';return;}
  if(stake>currentBalance){if(message)message.textContent='رصيدك الافتراضي غير كافٍ.';return;}
- if(btn){btn.disabled=true;btn.textContent='جارٍ تأكيد القسيمة المركبة...';}
+ if(btn){btn.disabled=true;btn.textContent=isSingle?'جارٍ تأكيد القسيمة الفردية...':'جارٍ تأكيد القسيمة المركبة...';}
  const {data,error}=selections.length===1?await supabase.rpc('place_demo_bet',{p_selection_id:Number(selections[0].key),p_stake:stake}):await supabase.rpc('place_demo_accumulator',{p_selection_ids:selections.map(s=>Number(s.key)),p_stake:stake});
  if(error){
   if(message)message.textContent=error.message==='Insufficient demo credits'?'رصيدك الافتراضي غير كافٍ.':error.message;
   await loadWallet();return;
  }
  selections=[];
- if(message)message.textContent=selections.length===1?'تم تسجيل القسيمة الافتراضية رقم '+data.bet_id+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.':'تم تسجيل القسيمة المركبة • '+data.legs+' اختيارات • المعامل الإجمالي '+Number(data.odds).toFixed(2)+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.';
+ if(message)message.textContent=isSingle?'تم تسجيل القسيمة الافتراضية رقم '+data.bet_id+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.':'تم تسجيل القسيمة المركبة • '+data.legs+' اختيارات • المعامل الإجمالي '+Number(data.odds).toFixed(2)+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.';
  await loadWallet();renderMatches();renderSlip();
 }
 document.getElementById('simulateBtn').addEventListener('click',placeDemoBet);
