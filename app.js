@@ -193,7 +193,7 @@ function toggleSelection(key,id,market,label,odd){
  const i=selections.findIndex(s=>s.key===key);
  if(i>=0)selections.splice(i,1);
  else{
-  if(!/^\\d+$/.test(String(key))){const msg=document.getElementById('slipMessage');if(msg)msg.textContent='هذا السوق الإحصائي غير مربوط حالياً بتسجيل القسائم؛ اختر سوقاً افتراضياً محفوظاً.';return;}
+  if(!/^\d+$/.test(String(key))){const msg=document.getElementById('slipMessage');if(msg)msg.textContent='هذا السوق الإحصائي غير مربوط حالياً بتسجيل القسائم؛ اختر سوقاً افتراضياً محفوظاً.';return;}
   if(selections.length>=10){const msg=document.getElementById('slipMessage');if(msg)msg.textContent='الحد الأقصى للقسيمة المركبة هو 10 اختيارات.';return;}
   if(selections.some(s=>String(s.id)===String(id))){const msg=document.getElementById('slipMessage');if(msg)msg.textContent='يمكن اختيار نتيجة واحدة فقط من كل مباراة في القسيمة.';return;}
   selections.push({key,id,market,label,odd:Number(odd)});
@@ -213,7 +213,7 @@ async function placeDemoBet(){
  const message=document.getElementById('slipMessage'),btn=document.getElementById('simulateBtn');
  if(!currentUser){if(message)message.innerHTML='يجب تسجيل الدخول أولاً. <a href="login.html">تسجيل الدخول</a>';return;}
  if(selections.length<1||selections.length>10){if(message)message.textContent='أضف من 1 إلى 10 اختيارات.';return;}
- if(selections.some(s=>!/^\\d+$/.test(String(s.key)))){if(message)message.textContent='توجد اختيارات غير مدعومة في القسيمة؛ أزلها واختر أسواقاً محفوظة.';return;}
+ if(selections.some(s=>!/^\d+$/.test(String(s.key)))){if(message)message.textContent='توجد اختيارات غير مدعومة في القسيمة؛ أزلها واختر أسواقاً محفوظة.';return;}
  const isSingle=selections.length===1;
  const stake=Number(document.getElementById('stake')?.value||0);
  if(!Number.isInteger(stake)||stake<1||stake>10000){if(message)message.textContent='أدخل قيمة افتراضية صحيحة بين 1 و10000.';return;}
