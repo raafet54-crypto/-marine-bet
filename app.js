@@ -4,9 +4,32 @@ const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},modelOddsByMatch={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all',activeView='all',collapsedLeagues=new Set();
+let currentUser=null,currentBalance=0;
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadWallet(){
+ const status=document.getElementById('walletBalance');
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(authError)throw authError;
+  currentUser=user||null;
+  if(!currentUser){
+   currentBalance=0;
+   if(status)status.innerHTML='المحفظة: <b>سجّل الدخول</b> لاستعمال رصيدك الافتراضي. <a href="login.html">تسجيل الدخول</a>';
+  }else{
+   const {data,error}=await supabase.from('profiles').select('demo_credits,username').eq('id',currentUser.id).single();
+   if(error)throw error;
+   currentBalance=Number(data?.demo_credits||0);
+   if(status)status.innerHTML='الرصيد الافتراضي: <b>'+currentBalance.toLocaleString('en-US')+'</b> نقطة';
+  }
+ }catch(error){
+  currentUser=null;currentBalance=0;
+  if(status)status.textContent='تعذر تحميل المحفظة. سجّل الدخول من جديد.';
+  console.error('Wallet load failed:',error);
+ }
+ renderSlip();
+}
 function connectionState(message,ok=false){const el=document.querySelector('.connection-label');if(el){el.textContent=message;el.className=ok?'connected-label':'connection-label';}}
 function shortName(name){return String(name||'').trim().split(/\s+/).map(x=>x[0]||'').join('').slice(0,3).toUpperCase();}
 function dateLabel(value){if(!value)return 'موعد غير محدد';const d=new Date(value);if(Number.isNaN(d.getTime()))return 'موعد غير محدد';return d.toLocaleString('ar-TN',{dateStyle:'medium',timeStyle:'short'});}
@@ -167,7 +190,9 @@ function renderMatches(){
  matchesEl.querySelectorAll('[data-selection]').forEach(b=>b.addEventListener('click',()=>toggleSelection(b.dataset.selection,b.dataset.match,b.dataset.market,b.dataset.label,b.dataset.odd)));
 }
 function toggleSelection(key,id,market,label,odd){
- const i=selections.findIndex(s=>s.key===key);if(i>=0)selections.splice(i,1);else selections.push({key,id,market,label,odd:Number(odd)});
+ const i=selections.findIndex(s=>s.key===key);
+ if(i>=0)selections.splice(i,1);
+ else selections=[{key,id,market,label,odd:Number(odd)}];
  renderMatches();renderSlip();
 }
 function renderSlip(){
@@ -175,13 +200,34 @@ function renderSlip(){
  document.getElementById('totalOdds').textContent=selections.length?selections.reduce((v,s)=>v*s.odd,1).toFixed(2):'—';
  if(!selections.length){slipEl.className='slip-empty';slipEl.textContent='اختر احتمالاً من أسواق المباراة لإضافته هنا.';}
  else{slipEl.className='';slipEl.innerHTML=selections.map(s=>`<div class="slip-item"><span><b>${esc(s.market)}</b><br>${esc(s.label)}<br><small>معامل محاكاة ${s.odd.toFixed(2)}</small></span><button data-remove="${esc(s.key)}" aria-label="حذف">×</button></div>`).join('');slipEl.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{selections=selections.filter(s=>s.key!==b.dataset.remove);renderMatches();renderSlip();}));}
- document.getElementById('simulateBtn').disabled=true;
+ const stake=Number(document.getElementById('stake')?.value||0);
+ const btn=document.getElementById('simulateBtn');
+ if(btn){btn.disabled=!(currentUser&&selections.length===1&&Number.isInteger(stake)&&stake>=1&&stake<=10000&&stake<=currentBalance);btn.textContent=currentUser?'تأكيد القسيمة الافتراضية':'سجّل الدخول للمتابعة';}
 }
-document.getElementById('simulateBtn').addEventListener('click',()=>{document.getElementById('slipMessage').textContent='المحاكاة غير مفعّلة بعد. القسيمة للعرض فقط ولا تخصم نقاطاً.';});
+async function placeDemoBet(){
+ const message=document.getElementById('slipMessage'),btn=document.getElementById('simulateBtn');
+ if(!currentUser){if(message)message.innerHTML='يجب تسجيل الدخول أولاً. <a href="login.html">تسجيل الدخول</a>';return;}
+ if(selections.length!==1){if(message)message.textContent='اختر نتيجة واحدة لكل قسيمة.';return;}
+ const stake=Number(document.getElementById('stake')?.value||0),selection=selections[0];
+ if(!Number.isInteger(stake)||stake<1||stake>10000){if(message)message.textContent='أدخل قيمة افتراضية صحيحة بين 1 و10000.';return;}
+ if(stake>currentBalance){if(message)message.textContent='رصيدك الافتراضي غير كافٍ.';return;}
+ if(btn){btn.disabled=true;btn.textContent='جارٍ تأكيد القسيمة...';}
+ const {data,error}=await supabase.rpc('place_demo_bet',{p_selection_id:Number(selection.key),p_stake:stake});
+ if(error){
+  if(message)message.textContent=error.message==='Insufficient demo credits'?'رصيدك الافتراضي غير كافٍ.':error.message;
+  await loadWallet();return;
+ }
+ selections=[];
+ if(message)message.textContent='تم تسجيل القسيمة الافتراضية رقم '+data.bet_id+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.';
+ await loadWallet();renderMatches();renderSlip();
+}
+document.getElementById('simulateBtn').addEventListener('click',placeDemoBet);
+document.getElementById('stake')?.addEventListener('input',renderSlip);
+supabase.auth.onAuthStateChange(()=>{loadWallet();});
 document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);
 document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));
 document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
-renderSlip();loadMatches();
+renderSlip();loadWallet();loadMatches();
 
 // Refresh the displayed database snapshot automatically while the page is open.
 setInterval(()=>{if(document.visibilityState==='visible')loadMatches(true);},60000);
