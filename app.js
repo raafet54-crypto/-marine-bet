@@ -55,16 +55,53 @@ async function loadMatches(silent=false){
 function getMarkets(match){
  const model=modelOddsByMatch[match.id]||{};
  const templates=templatesBySport[match.sports.id]||[];
- const supported=match.sports.slug==='football'?new Set(['match_result_1x2']):new Set(['match_winner']);
- return templates.filter(t=>supported.has(t.market_type)&&Array.isArray(model[t.market_type])&&model[t.market_type].length===t.selections.length)
-  .map(t=>({...t,isTemplate:true,active:true,modelBased:true,selections:t.selections.map((name,index)=>({
-   id:'model-'+match.id+'-'+t.id+'-'+index,name:String(name).replace('الفريق الأول',match.home?.name||'الفريق الأول').replace('الفريق الثاني',match.away?.name||'الفريق الثاني'),
-   odds:model[t.market_type][index].decimal_odds,
-   probability:model[t.market_type][index].probability,
-   sample_size:model[t.market_type][index].sample_size,
-   confidence:model[t.market_type][index].confidence,
-   active:true,odds_mode:'model'
-  }))}));
+
+ // First use every active market already attached to this fixture.
+ // Never manufacture prices: only keep active selections with a valid decimal odd.
+ const databaseMarkets=(match.markets||[])
+  .filter(g=>g&&g.active===true&&Array.isArray(g.selections))
+  .map(g=>({
+   ...g,
+   isTemplate:false,
+   modelBased:g.odds_mode==='model',
+   selections:g.selections.filter(s=>{
+    const odd=Number(s?.odds);
+    return s&&s.active===true&&Number.isFinite(odd)&&odd>1;
+   }).map(s=>({...s,odds:Number(s.odds)}))
+  }))
+  .filter(g=>g.selections.length>0);
+
+ // Add every eligible statistical template for this sport, not just one hard-coded
+ // market per sport. A template is shown only when the model returned a complete,
+ // sufficiently sampled set of real selections for this fixture.
+ const existingTypes=new Set(databaseMarkets.map(g=>g.market_type).filter(Boolean));
+ const modeledMarkets=templates
+  .filter(t=>!existingTypes.has(t.market_type)&&Array.isArray(t.selections))
+  .map(t=>{
+   const rows=model[t.market_type];
+   if(!Array.isArray(rows)||rows.length!==t.selections.length)return null;
+   const validRows=t.selections.map((name,index)=>{
+    const row=rows[index];
+    const odd=Number(row?.decimal_odds);
+    const sampleSize=Number(row?.sample_size);
+    if(!row||!Number.isFinite(odd)||odd<=1||!Number.isFinite(sampleSize)||sampleSize<3)return null;
+    return {
+     id:'model-'+match.id+'-'+t.id+'-'+index,
+     name:String(name).replace('الفريق الأول',match.home?.name||'الفريق الأول').replace('الفريق الثاني',match.away?.name||'الفريق الثاني'),
+     odds:odd,
+     probability:row.probability,
+     sample_size:sampleSize,
+     confidence:row.confidence,
+     active:true,
+     odds_mode:'model'
+    };
+   });
+   if(validRows.some(s=>!s))return null;
+   return {...t,isTemplate:true,active:true,modelBased:true,selections:validRows};
+  })
+  .filter(Boolean);
+
+ return [...databaseMarkets,...modeledMarkets];
 }
 function renderMatches(){
  const list=matchesCache.filter(m=>{
@@ -99,7 +136,7 @@ function renderMatches(){
      <button class="favorite-match ${favorites.has(String(m.id))?'saved':''}" data-favorite="${m.id}">☆</button>
      <div class="quick-market-row">${(markets.find(g=>/1x2|winner|moneyline/i.test((g.market_type||'')+' '+g.name))?.selections||[]).slice(0,3).map(s=>`<button class="quick-odd" data-selection="${esc(s.id)}" data-match="${m.id}" data-market="1X2" data-label="${esc(s.name)}" data-odd="${esc(s.odds)}"><span>${esc(s.name)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`).join('')}<button class="expand-markets" data-expand="${m.id}" aria-label="${show?'إغلاق جميع الاحتمالات':'عرض جميع احتمالات المباراة'}" aria-expanded="${show}">${show?'⌃':'⌄'}</button></div>
     </div>
-    ${markets.length?`${show?`<div class="market-filter-tabs"><button data-market-filter="all" class="${marketFilter==='all'?'active':''}">الكل</button><button data-market-filter="main" class="${marketFilter==='main'?'active':''}">الرئيسية</button><button data-market-filter="goals" class="${marketFilter==='goals'?'active':''}">الأهداف</button><button data-market-filter="first" class="${marketFilter==='first'?'active':''}">الشوط الأول</button><button data-market-filter="second" class="${marketFilter==='second'?'active':''}">الشوط الثاني</button><button data-market-filter="other" class="${marketFilter==='other'?'active':''}">أخرى</button></div>`:''}<div class="market-groups">${(show?(marketFilter==='all'?visible:filtered):[]).map(g=>`<section class="market-group"><h4>${esc(g.name)} <span class="market-source-label">${g.modelBased?'تقدير إحصائي • '+(g.selections[0]?.sample_size||0)+' مباراة سابقة':g.isTemplate?'سوق محاكاة':'سوق MARINE BET'}</span></h4><div class="market-options">${g.selections.map(s=>{const key=String(s.id),chosen=selections.some(x=>x.key===key);let label=s.name;if(label==='1')label='1 • '+(m.home?.name||'الفريق الأول');if(label==='2')label='2 • '+(m.away?.name||'الفريق الثاني');if(label==='X')label='تعادل';return `<button class="market market-option ${chosen?'selected':''}" data-selection="${esc(key)}" data-match="${m.id}" data-market="${esc(g.name)}" data-label="${esc(label)}" data-odd="${esc(s.odds)}"><span>${esc(label)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`;}).join('')}</div></section>`).join('')}</div>`:'<div class="slip-empty">لا تتوفر نتائج سابقة كافية لحساب معاملات إحصائية موثوقة لهذه المباراة.</div>'}
+    ${markets.length?`${show?`<div class="market-filter-tabs"><button data-market-filter="all" class="${marketFilter==='all'?'active':''}">الكل</button><button data-market-filter="main" class="${marketFilter==='main'?'active':''}">الرئيسية</button><button data-market-filter="goals" class="${marketFilter==='goals'?'active':''}">الأهداف</button><button data-market-filter="first" class="${marketFilter==='first'?'active':''}">الشوط الأول</button><button data-market-filter="second" class="${marketFilter==='second'?'active':''}">الشوط الثاني</button><button data-market-filter="other" class="${marketFilter==='other'?'active':''}">أخرى</button></div>`:''}<div class="market-groups">${(show?(marketFilter==='all'?visible:filtered):[]).map(g=>`<section class="market-group"><h4>${esc(g.name)} <span class="market-source-label">${g.modelBased?'تقدير إحصائي • '+(g.selections[0]?.sample_size||0)+' مباراة سابقة':g.isTemplate?'سوق محاكاة':'سوق MARINE BET'}</span></h4><div class="market-options">${g.selections.map(s=>{const key=String(s.id),chosen=selections.some(x=>x.key===key);let label=s.name;if(label==='1')label='1 • '+(m.home?.name||'الفريق الأول');if(label==='2')label='2 • '+(m.away?.name||'الفريق الثاني');if(label==='X')label='تعادل';return `<button class="market market-option ${chosen?'selected':''}" data-selection="${esc(key)}" data-match="${m.id}" data-market="${esc(g.name)}" data-label="${esc(label)}" data-odd="${esc(s.odds)}"><span>${esc(label)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`;}).join('')}</div></section>`).join('')}</div>`:'<div class="slip-empty">لا توجد أسواق نشطة باحتمالات صالحة لهذه المباراة حالياً.</div>'}
    </article>`;
   }).join('');
   return `<section class="league-match-group"><button class="league-match-heading" data-league-toggle="${esc(league)}" aria-expanded="${!closed}"><span class="league-heading-name">🏆 ${esc(league)}</span><span class="league-heading-count">${items.length} مباراة</span><span class="league-heading-arrow">${closed?'⌄':'⌃'}</span></button>${closed?'':`<div class="league-match-list">${cards}</div>`}</section>`;
