@@ -35,7 +35,7 @@ async function loadMatches(silent=false){
   // Real fixtures are read-only source data; simulated markets are layered from our own templates.
   const {data,error}=await supabase.from('matches')
    .select('id,competition,status,home_score,away_score,minute,starts_at,demo_mode,source,sports(id,name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),markets(id,name,market_type,active,odds_mode,selections(id,name,odds,active,odds_mode))')
-   .in('status',['upcoming','live']).order('starts_at',{ascending:true});
+   .in('status',['upcoming','scheduled','live']).order('starts_at',{ascending:true});
   if(error)throw error;
   matchesCache=(data||[]).filter(m=>m.sports?.slug);
   modelOddsByMatch={};
@@ -107,7 +107,7 @@ function renderMatches(){
  const list=matchesCache.filter(m=>{
   if(m.sports?.slug!==activeSport)return false;
   if(activeView==='live'&&m.status!=='live')return false;
-  if(activeView==='upcoming'&&m.status!=='upcoming')return false;
+  if(activeView==='upcoming'&&m.status==='live')return false;
   if(favoritesOnly&&!favorites.has(String(m.id)))return false;
   const d=new Date(m.starts_at||0),now=new Date();
   if(activeDay==='today'&&m.starts_at&&d.toDateString()!==now.toDateString())return false;
