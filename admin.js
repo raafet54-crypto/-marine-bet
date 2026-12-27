@@ -169,45 +169,9 @@ async function syncProviderOdds() {
 async function runLive2sportComparison() {
   const button = $('runLive2sportTestBtn');
   const message = $('live2sportTestMessage');
-  if (!button || !currentAdmin || String(currentAdmin.role).toLowerCase() !== 'admin' || currentAdmin.is_active === false) {
-    if (message) message.textContent = 'يلزم تسجيل الدخول بحساب ADMIN نشط.';
-    return;
-  }
-  button.disabled = true;
-  message.textContent = 'جارٍ جلب بيانات المصدر ومقارنتها بالمباريات الموجودة...';
-  $('live2sportProviderCount').textContent = '—';
-  $('live2sportMatchedCount').textContent = '—';
-  $('live2sportUnmatchedCount').textContent = '—';
-  $('live2sportRunId').textContent = '—';
-  try {
-    const { data, error } = await supabase.functions.invoke('sync-live2sport-test', {
-      body: { sport: $('live2sportSport').value }
-    });
-    if (error) {
-      let detail = error.message || 'تعذر استدعاء دالة المقارنة.';
-      try {
-        if (error.context && typeof error.context.json === 'function') {
-          const payload = await error.context.json();
-          if (payload?.error) detail = payload.error;
-        }
-      } catch {}
-      throw new Error(detail);
-    }
-    if (!data?.success) throw new Error(data?.error || 'لم يكتمل الاختبار.');
-    $('live2sportProviderCount').textContent = number(data.provider_count);
-    $('live2sportMatchedCount').textContent = number(data.matched);
-    $('live2sportUnmatchedCount').textContent = number(data.unmatched);
-    $('live2sportRunId').textContent = String(data.run_id);
-    $('live2sportDateMismatch').textContent = number(data.date_mismatch ?? 0);
-    $('live2sportTeamMissing').textContent = number(data.team_pair_missing ?? data.unmatched ?? 0);
-    message.textContent = 'اكتملت المقارنة بنجاح. لم يتم تعديل جداول المباريات أو الفرق الأساسية.';
-    notify('اكتمل اختبار مقارنة Live2Sport.');
-  } catch (error) {
-    message.textContent = 'فشل الاختبار: ' + (error.message || 'خطأ غير معروف');
-    notify('تعذر تشغيل اختبار المقارنة.');
-  } finally {
-    button.disabled = false;
-  }
+  if (button) button.disabled = true;
+  if (message) message.textContent = 'اختبار Live2Sport متوقف حالياً من جهة الخادم (HTTP 410). لم يتم تشغيل أي مزامنة.';
+  notify('اختبار Live2Sport متوقف حالياً؛ لم يتم إرسال طلب للمصدر.');
 }
 
 async function loadManagedMatches() {
