@@ -3,7 +3,7 @@ const SUPABASE_URL='https://gujmjxiadqqybrvreqzn.supabase.co';
 const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let activeSport='football',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},modelOddsByMatch={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all',activeView='all',collapsedLeagues=new Set();
+let activeSport='all',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},modelOddsByMatch={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all',activeView='all',collapsedLeagues=new Set();
 let currentUser=null,currentBalance=0;
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
@@ -38,8 +38,8 @@ async function loadSportsCatalog(){
  const {data,error}=await supabase.from('sports').select('id,name,slug,active').eq('active',true).order('name');
  if(error)throw error;sportCatalog=(data||[]).sort((x,y)=>x.slug==='football'?-1:y.slug==='football'?1:String(x.name||'').localeCompare(String(y.name||''),'ar'));
  const tabs=document.getElementById('sportTabs');
- tabs.innerHTML=sportCatalog.map(s=>'<button class="sport-tab" role="tab" data-sport="'+esc(s.slug)+'">'+(sportIcons[s.slug]||'🏅')+' '+esc(s.name)+'</button>').join('');
- if(!sportCatalog.some(s=>s.slug===activeSport))activeSport=sportCatalog.find(s=>s.slug==='football')?.slug||sportCatalog[0]?.slug;
+ tabs.innerHTML='<button class="sport-tab" role="tab" data-sport="all">🌐 كل الرياضات</button>'+sportCatalog.map(s=>'<button class="sport-tab" role="tab" data-sport="'+esc(s.slug)+'">'+(sportIcons[s.slug]||'🏅')+' '+esc(s.name)+'</button>').join('');
+ if(activeSport!=='all'&&!sportCatalog.some(s=>s.slug===activeSport))activeSport=sportCatalog.find(s=>s.slug==='football')?.slug||sportCatalog[0]?.slug;
  tabs.querySelectorAll('.sport-tab').forEach(b=>b.addEventListener('click',()=>{activeSport=b.dataset.sport;expandedMatch=null;renderMatches();}));
  document.getElementById('sportsStat').textContent=String(sportCatalog.length);
  const side=document.getElementById('sidebarSports');
@@ -147,7 +147,7 @@ function getMarkets(match){
 }
 function renderMatches(){
  const list=matchesCache.filter(m=>{
-  if(m.sports?.slug!==activeSport)return false;
+  if(activeSport!=='all'&&m.sports?.slug!==activeSport)return false;
   if(activeView==='live'&&m.status!=='live')return false;
   if(activeView==='upcoming'&&m.status==='live')return false;
   if(favoritesOnly&&!favorites.has(String(m.id)))return false;
@@ -165,10 +165,11 @@ function renderMatches(){
  if(toolbar)toolbar.textContent=activeView==='live'?'المباريات المباشرة':activeView==='upcoming'?'المباريات القادمة':'كل المباريات';
  if(!list.length){matchesEl.innerHTML='<div class="slip-empty">'+(activeView==='live'?'لا توجد مباريات مباشرة متاحة حالياً.':activeView==='upcoming'?'لا توجد مباريات قادمة متاحة حالياً.':'لا توجد مباريات متاحة لهذه الرياضة حالياً.')+'</div>';return;}
  const groups=new Map();
- list.forEach(m=>{const league=m.competition||'بطولة غير محددة';if(!groups.has(league))groups.set(league,[]);groups.get(league).push(m);});
+ list.forEach(m=>{const league=m.competition||'بطولة غير محددة',groupKey=activeSport==='all'?`${m.sports.slug}::${league}`:league;if(!groups.has(groupKey))groups.set(groupKey,{sport:m.sports.name,league,items:[]});groups.get(groupKey).items.push(m);});
  const classify=g=>{const n=String((g.market_type||'')+' '+(g.name||'')).toLowerCase();if(/half.?time|first.?half|1st half|الشوط الأول|الشوط الاول|mi.?temps/.test(n))return 'first';if(/second.?half|2nd half|الشوط الثاني|2eme/.test(n))return 'second';if(/total|over|under|goal|أهداف|اهداف|btts|corners|cards/.test(n))return 'goals';if(/1x2|winner|moneyline|double|handicap|result|نتيجة/.test(n))return 'main';return 'other';};
- matchesEl.innerHTML=[...groups.entries()].map(([league,items])=>{
-  const closed=collapsedLeagues.has(league);
+ matchesEl.innerHTML=[...groups.entries()].map(([groupKey,group])=>{
+  const {sport,league,items}=group;
+  const closed=collapsedLeagues.has(groupKey);
   const cards=items.map(m=>{
    const markets=getMarkets(m),count=markets.reduce((n,g)=>n+g.selections.length,0),live=m.status==='live',show=expandedMatch===String(m.id),visible=markets,filtered=marketFilter==='all'?markets:markets.filter(g=>classify(g)===marketFilter);
    return `<article class="match-card match-expanded">
@@ -181,7 +182,7 @@ function renderMatches(){
     ${markets.length?`${show?`<div class="market-filter-tabs"><button data-market-filter="all" class="${marketFilter==='all'?'active':''}">الكل</button><button data-market-filter="main" class="${marketFilter==='main'?'active':''}">الرئيسية</button><button data-market-filter="goals" class="${marketFilter==='goals'?'active':''}">الأهداف</button><button data-market-filter="first" class="${marketFilter==='first'?'active':''}">الشوط الأول</button><button data-market-filter="second" class="${marketFilter==='second'?'active':''}">الشوط الثاني</button><button data-market-filter="other" class="${marketFilter==='other'?'active':''}">أخرى</button></div>`:''}<div class="market-groups">${(show?(marketFilter==='all'?visible:filtered):[]).map(g=>`<section class="market-group"><h4>${esc(g.name)} <span class="market-source-label">${g.is_simulated?'محاكاة • معاملات افتراضية':g.modelBased?'تقدير إحصائي • '+(g.selections[0]?.sample_size||0)+' مباراة سابقة':g.isTemplate?'سوق محاكاة':'سوق MARINE BET'}</span></h4><div class="market-options">${g.selections.map(s=>{const key=String(s.id),chosen=selections.some(x=>x.key===key);let label=s.name;if(label==='1')label='1 • '+(m.home?.name||'الفريق الأول');if(label==='2')label='2 • '+(m.away?.name||'الفريق الثاني');if(label==='X')label='تعادل';return `<button class="market market-option ${chosen?'selected':''}" data-selection="${esc(key)}" data-match="${m.id}" data-market="${esc(g.name)}" data-label="${esc(label)}" data-odd="${esc(s.odds)}"><span>${esc(label)}</span><b>${Number(s.odds).toFixed(2)}</b></button>`;}).join('')}</div></section>`).join('')}</div>`:'<div class="slip-empty">لا توجد احتمالات صالحة لهذه المباراة حالياً. لن نعرض معاملات تقديرية دون سجل تاريخي كافٍ للفريقين.</div>'}
    </article>`;
   }).join('');
-  return `<section class="league-match-group"><button class="league-match-heading" data-league-toggle="${esc(league)}" aria-expanded="${!closed}"><span class="league-heading-name">🏆 ${esc(league)}</span><span class="league-heading-count">${items.length} مباراة</span><span class="league-heading-arrow">${closed?'⌄':'⌃'}</span></button>${closed?'':`<div class="league-match-list">${cards}</div>`}</section>`;
+  return `<section class="league-match-group"><button class="league-match-heading" data-league-toggle="${esc(groupKey)}" aria-expanded="${!closed}"><span class="league-heading-name">🏆 ${activeSport==='all'?esc(sport)+' • ':''}${esc(league)}</span><span class="league-heading-count">${items.length} مباراة</span><span class="league-heading-arrow">${closed?'⌄':'⌃'}</span></button>${closed?'':`<div class="league-match-list">${cards}</div>`}</section>`;
  }).join('');
  matchesEl.querySelectorAll('[data-league-toggle]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.leagueToggle;collapsedLeagues.has(n)?collapsedLeagues.delete(n):collapsedLeagues.add(n);renderMatches();}));
  matchesEl.querySelectorAll('[data-favorite]').forEach(b=>b.addEventListener('click',()=>{const id=String(b.dataset.favorite);favorites.has(id)?favorites.delete(id):favorites.add(id);renderMatches();}));
