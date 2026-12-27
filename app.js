@@ -204,7 +204,7 @@ function renderSlip(){
  const combined=selections.length?selections.reduce((v,s)=>v*s.odd,1):0;
  document.getElementById('selectionCount').textContent=selections.length+' اختيار';
  document.getElementById('totalOdds').textContent=selections.length?combined.toFixed(2):'—';
- if(!selections.length){slipEl.className='slip-empty';slipEl.textContent='اختر احتمالين أو أكثر من مباريات مختلفة لبناء قسيمة مركبة.';}
+ if(!selections.length){slipEl.className='slip-empty';slipEl.textContent='اختر نتيجة لقسيمة فردية، أو اختيارات من مباريات مختلفة لبناء قسيمة مركبة.';}
  else{slipEl.className='';slipEl.innerHTML=selections.map(s=>`<div class="slip-item"><span><b>${esc(s.market)}</b><br>${esc(s.label)}<br><small>معامل افتراضي ${s.odd.toFixed(2)}</small></span><button data-remove="${esc(s.key)}" aria-label="حذف">×</button></div>`).join('');slipEl.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{selections=selections.filter(s=>s.key!==b.dataset.remove);renderMatches();renderSlip();}));}
  const stake=Number(document.getElementById('stake')?.value||0),btn=document.getElementById('simulateBtn');
  if(btn){btn.disabled=!(currentUser&&selections.length>=1&&selections.length<=10&&Number.isInteger(stake)&&stake>=1&&stake<=10000&&stake<=currentBalance);btn.textContent=currentUser?(selections.length===1?'تأكيد القسيمة الفردية':'تأكيد القسيمة المركبة'):'سجّل الدخول للمتابعة';}
