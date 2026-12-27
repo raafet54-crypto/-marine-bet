@@ -198,6 +198,8 @@ async function runLive2sportComparison() {
     $('live2sportMatchedCount').textContent = number(data.matched);
     $('live2sportUnmatchedCount').textContent = number(data.unmatched);
     $('live2sportRunId').textContent = String(data.run_id);
+    $('live2sportDateMismatch').textContent = number(data.date_mismatch ?? 0);
+    $('live2sportTeamMissing').textContent = number(data.team_pair_missing ?? data.unmatched ?? 0);
     message.textContent = 'اكتملت المقارنة بنجاح. لم يتم تعديل جداول المباريات أو الفرق الأساسية.';
     notify('اكتمل اختبار مقارنة Live2Sport.');
   } catch (error) {
