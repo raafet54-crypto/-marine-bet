@@ -160,6 +160,9 @@ $function$;
 revoke all on function public.settle_virtual_game_round(uuid,uuid,text,bigint,bigint,jsonb) from public, anon, authenticated;
 grant execute on function public.settle_virtual_game_round(uuid,uuid,text,bigint,bigint,jsonb) to service_role;
 
+revoke all on function public.game_wallet_deduct(text,uuid,uuid,bigint) from public, anon, authenticated;
+grant execute on function public.game_wallet_deduct(text,uuid,uuid,bigint) to service_role;
+
 create or replace function public.casino_normalize_game_name(p_name text)
 returns text
 language sql
