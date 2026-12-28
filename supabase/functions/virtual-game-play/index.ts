@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
     const { data: settlement, error: settlementError } = await serviceClient.rpc("settle_virtual_game_round", {
       p_user_id: authData.user.id,
       p_request_id: body.request_id,
-      p_game_key: game,
+      p_game_key: game === "roulette" ? "ocean-roulette" : "ocean-crash",
       p_stake: stake,
       p_payout: payout,
       p_result: result,
