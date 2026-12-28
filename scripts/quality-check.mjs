@@ -3,7 +3,7 @@ import { join, extname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
-const required = ['index.html','login.html','admin.html','casino.html','app.js','admin.js','casino.js','styles.css'];
+const required = ['index.html','login.html','admin.html','casino.html','app.js','admin.js','casino.js','styles.css','supabase/functions/virtual-game-play/index.ts','supabase/migrations/20261228200000_atomic_virtual_game_settlement.sql','supabase/tests/atomic_virtual_game_settlement.sql'];
 const errors = [];
 for (const file of required) {
   try { await access(join(root,file)); } catch { errors.push(`Missing required file: ${file}`); }
@@ -26,7 +26,7 @@ for (const file of files) {
     const check=spawnSync(process.execPath,['--check',file],{encoding:'utf8'});
     if(check.status!==0) errors.push(`JavaScript syntax error in ${rel}: ${check.stderr||check.stdout}`);
   }
-  if (['.js','.mjs','.html','.yml','.yaml','.json'].includes(extname(file))) {
+  if (['.js','.mjs','.ts','.html','.yml','.yaml','.json','.sql'].includes(extname(file))) {
     const source=await readFile(file,'utf8');
     if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(source)) errors.push(`Possible private key committed in ${rel}`);
     if (/service_role\s*[:=]\s*['"][^'"]{12,}/i.test(source)) errors.push(`Possible Supabase service-role key committed in ${rel}`);
