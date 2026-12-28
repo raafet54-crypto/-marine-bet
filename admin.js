@@ -176,8 +176,8 @@ async function importSportsApiFixtures() {
   const original = button.textContent;
   button.textContent = 'جارٍ جلب المباريات...';
   try {
-    const { data, error } = await supabase.functions.invoke('sportsapipro-import-football', {
-      body: { days: 7 }
+    const { data, error } = await supabase.functions.invoke('sportsapipro-import-all-sports', {
+      body: { days: 2 }
     });
     if (error) {
       let detail = error.message || 'تعذر استدعاء مستورد المباريات.';
@@ -428,7 +428,7 @@ const importButton = document.createElement('button');
 importButton.id = 'importFixturesBtn';
 importButton.type = 'button';
 importButton.className = 'gold-btn';
-importButton.textContent = '＋ جلب مباريات 7 أيام';
+importButton.textContent = '＋ جلب مباريات كل الرياضات';
 importButton.addEventListener('click', importSportsApiFixtures);
 $('refreshSportsBtn')?.parentElement?.insertBefore(importButton, $('refreshSportsBtn'));
 const importMessage = document.createElement('span');
