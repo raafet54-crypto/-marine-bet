@@ -87,7 +87,7 @@ body{font-weight:500;line-height:1.7}
 .league-toolbar>div{display:flex;align-items:center;gap:8px}
 .league-toolbar b,.match-toolbar b{font-size:18px;font-weight:800}
 .league-toolbar small,.match-toolbar span{font-size:12px;color:#9bb0c8}
-.live-dot{width:8px;height:8px;border-radius:50%;background:#35d49a;box-shadow:0 0 9px #35d49a}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#718096;box-shadow:none}.live-dot.is-live{background:#35d49a;box-shadow:0 0 9px #35d49a}
 .demo-pill{font-size:11px;color:#f4c45b;border:1px solid #80652e;border-radius:14px;padding:4px 9px}
 .sports-shell .favorites-bar{font-size:19px;font-weight:800;padding:16px 18px;min-height:58px}
 .sports-shell .favorites-bar button{font-size:23px}
