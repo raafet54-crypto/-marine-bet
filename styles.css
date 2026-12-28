@@ -522,3 +522,5 @@ html body .sports-shell .league-match-list{display:grid!important;grid-template-
 .sports-shell .market-option b{color:#fff;font-size:13px}
 .sports-shell .market-option.selected{background:#075078;border-color:#f4c45b}
 @media(max-width:520px){.sports-shell .market-groups{grid-template-columns:1fr}.sports-shell details.market-group>summary{min-height:46px}.sports-shell .market-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sync-all-sports-btn{border:1px solid #e9c45b;background:#e9c45b;color:#10233a;border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}.sync-all-sports-btn[hidden]{display:none}.sync-all-sports-btn:disabled{opacity:.65;cursor:wait}.sync-all-sports-status{display:block;flex-basis:100%;font-size:11px;color:#b8c7d9;line-height:1.5}
