@@ -81,6 +81,7 @@ end $$;
 
 
 -- Forced ledger failure must roll back the preceding balance update and debit insert.
+reset role;
 create or replace function public.test_reject_game_credit()
 returns trigger language plpgsql as $
 begin
@@ -113,6 +114,7 @@ do $ begin
   raise exception 'failed settlement stored wallet operations';
  end if;
 end $;
+reset role;
 drop trigger test_reject_game_credit on public.wallet_transactions;
 drop function public.test_reject_game_credit();
 
