@@ -239,7 +239,7 @@ async function syncAllSports(){
  btn.disabled=true;btn.textContent='جارٍ جلب المباريات...';
  if(status)status.textContent='جارٍ تحديث جميع الرياضات المدعومة...';
  try{
-  const {data,error}=await supabase.functions.invoke('sportsapipro-import-all-sports',{body:{days:7}});
+  const {data,error}=await supabase.functions.invoke('sportsapipro-import-all-sports',{body:{days:3}});
   if(error)throw error;
   if(data?.skipped){
    if(status)status.textContent='تم تجاوز التحديث: توجد مزامنة حديثة. رقم العملية '+(data.run_id||'—');
