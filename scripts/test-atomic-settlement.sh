@@ -3,6 +3,8 @@ set -euo pipefail
 
 psql -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/atomic_settlement_schema.sql
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228200000_atomic_virtual_game_settlement.sql
+psql -v ON_ERROR_STOP=1 -f supabase/tests/wallet_transaction_vocabulary.sql
+psql -v ON_ERROR_STOP=1 -f supabase/tests/atomic_virtual_game_settlement.sql
 psql -v ON_ERROR_STOP=1 -f supabase/tests/atomic_virtual_game_settlement.integration.sql
 
 # Concurrent duplicate submissions must converge to one settlement.

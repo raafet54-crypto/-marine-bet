@@ -1,4 +1,6 @@
 name: Rebuild quality checks
+# Pin the runner image to the stable Ubuntu 24.04 hosted image.
+# Re-run CI after fixing the atomic settlement SQL test delimiters.
 
 on:
   push:
@@ -11,7 +13,7 @@ permissions:
 
 jobs:
   static-quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +28,7 @@ jobs:
         run: node scripts/quality-check.mjs
 
   postgres-integration:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
