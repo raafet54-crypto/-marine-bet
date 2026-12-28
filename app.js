@@ -50,7 +50,7 @@ async function loadTemplates(){
  if(error)throw error;templatesBySport={};
  (data||[]).forEach(t=>{(templatesBySport[t.sport_id]??=[]).push(t);});
 }
-async function loadMatches(silent=false){
+async async function loadMatches(silent=false){
  if(!silent) matchesEl.innerHTML='<div class="slip-empty">جارٍ تحميل المباريات والأسواق...</div>';
  if(!silent) connectionState('جارٍ الاتصال...');
  try{
