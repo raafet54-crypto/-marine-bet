@@ -79,6 +79,43 @@ do $$ begin
  end if;
 end $$;
 
+
+-- Forced ledger failure must roll back the preceding balance update and debit insert.
+create or replace function public.test_reject_game_credit()
+returns trigger language plpgsql as $
+begin
+ if new.transaction_type='game_credit' then raise exception 'forced test ledger failure'; end if;
+ return new;
+end $;
+create trigger test_reject_game_credit
+before insert on public.wallet_transactions
+for each row execute function public.test_reject_game_credit();
+
+do $ begin
+ begin
+  perform public.settle_virtual_game_round(
+   '10000000-0000-4000-8000-000000000001',
+   '20000000-0000-4000-8000-000000000006',
+   'ocean-roulette',7,12,'{"won":true,"rollback":true}'::jsonb
+  );
+  raise exception 'forced ledger failure was ignored';
+ exception when others then
+  if sqlerrm='forced ledger failure was ignored' then raise; end if;
+  if sqlerrm<>'forced test ledger failure' then raise; end if;
+ end;
+ if (select demo_credits from public.profiles where id='10000000-0000-4000-8000-000000000001')<>95 then
+  raise exception 'failed settlement did not roll back wallet balance';
+ end if;
+ if exists(select 1 from public.demo_rounds where request_id='20000000-0000-4000-8000-000000000006') then
+  raise exception 'failed settlement stored a round';
+ end if;
+ if exists(select 1 from public.game_wallet_operations where session_id='20000000-0000-4000-8000-000000000006') then
+  raise exception 'failed settlement stored wallet operations';
+ end if;
+end $;
+drop trigger test_reject_game_credit on public.wallet_transactions;
+drop function public.test_reject_game_credit();
+
 -- Inactive player is rejected.
 do $$ begin
  begin
