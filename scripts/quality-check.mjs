@@ -3,7 +3,7 @@ import { join, extname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
-const required = ['index.html','login.html','admin.html','casino.html','app.js','admin.js','casino.js','styles.css','supabase/functions/virtual-game-play/index.ts','supabase/migrations/20261228200000_atomic_virtual_game_settlement.sql','supabase/tests/atomic_virtual_game_settlement.sql'];
+const required = ['index.html','login.html','admin.html','casino.html','app.js','admin.js','casino.js','styles.css','supabase/functions/virtual-game-play/index.ts','supabase/migrations/20261228200000_atomic_virtual_game_settlement.sql','supabase/tests/atomic_virtual_game_settlement.sql','supabase/tests/atomic_virtual_game_settlement.integration.sql','supabase/tests/fixtures/atomic_settlement_schema.sql','scripts/test-atomic-settlement.sh'];
 const errors = [];
 for (const file of required) {
   try { await access(join(root,file)); } catch { errors.push(`Missing required file: ${file}`); }
