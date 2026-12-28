@@ -52,3 +52,5 @@ create table public.demo_rounds(
 insert into public.games(name,slug,category,demo_mode,active)
 values ('Ocean Roulette','ocean-roulette','roulette',true,true),
        ('Ocean Crash','ocean-crash','crash',true,true);
+
+grant select on public.profiles, public.games, public.demo_rounds, public.game_wallet_operations, public.wallet_transactions to service_role;
