@@ -3,7 +3,7 @@
  const balanceEl=document.getElementById('originalBalance'); if(!balanceEl)return;
  const resultEls={roulette:document.getElementById('rouletteResult'),crash:document.getElementById('crashResult')};
  const buttons={roulette:document.getElementById('playRoulette'),crash:document.getElementById('playCrash')};
- let client=null;
+ let client=null; const pendingRequests=new Map();
  const fmt=n=>Number(n||0).toLocaleString('en-US');
  const say=(g,m)=>{if(resultEls[g])resultEls[g].textContent=m;};
  try{
@@ -22,8 +22,8 @@
     if(!state){say(game,'سجّل الدخول أولاً لاستخدام المحفظة الافتراضية.');return;}
     if(state.profile.role!=='user'||state.profile.is_active!==true){say(game,'هذه الألعاب متاحة لحساب لاعب نشط فقط.');return;}
     if(!Number.isSafeInteger(stake)||stake<1||stake>10000){say(game,'أدخل قيمة صحيحة بين 1 و10000 نقطة.');return;}
-    const {data,error}=await client.functions.invoke('virtual-game-play',{body:{game,stake,...extra}});
-    if(error)throw error;if(!data?.success)throw new Error(data?.error||'تعذر تنفيذ الجولة.');
+    const requestKey=game+'|'+stake+'|'+JSON.stringify(extra); let requestId=pendingRequests.get(requestKey); if(!requestId){requestId=crypto.randomUUID();pendingRequests.set(requestKey,requestId);} const {data,error}=await client.functions.invoke('virtual-game-play',{body:{request_id:requestId,game,stake,...extra}});
+    if(error)throw error;if(!data?.success)throw new Error(data?.error||'تعذر تنفيذ الجولة.'); pendingRequests.delete(requestKey);
     const r=data.result,summary=game==='roulette'?'الرقم الفائز '+r.winning_number+' • '+(r.won?'فزت!':'لم تفز هذه المرة.'):'نقطة الانهيار ×'+Number(r.crash_point).toFixed(2)+' • '+(r.won?'نجحت عملية السحب!':'انتهت الجولة قبل نقطة السحب.');
     say(game,summary+' العائد: '+fmt(data.payout)+' • الرصيد: '+fmt(data.balance)+' نقطة.');balanceEl.textContent=fmt(data.balance);
    }catch(e){say(game,e.message||'حدث خطأ في الجولة.');try{await refresh();}catch{}}
