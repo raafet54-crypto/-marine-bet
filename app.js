@@ -18,9 +18,11 @@ async function loadWallet(){
    currentBalance=0;
    if(status)status.innerHTML='المحفظة: <b>سجّل الدخول</b> لاستعمال رصيدك الافتراضي. <a href="login.html">تسجيل الدخول</a>';
   }else{
-   const {data,error}=await supabase.from('profiles').select('demo_credits,username').eq('id',currentUser.id).single();
+   const {data,error}=await supabase.from('profiles').select('demo_credits,username,role,is_active').eq('id',currentUser.id).single();
    if(error)throw error;
    currentBalance=Number(data?.demo_credits||0);
+    const syncBtn=document.getElementById('syncAllSportsBtn');
+    if(syncBtn)syncBtn.hidden=!(data?.role==='admin'&&data?.is_active===true);
    if(status)status.innerHTML='الرصيد الافتراضي: <b>'+currentBalance.toLocaleString('en-US')+'</b> نقطة';
   }
  }catch(error){
@@ -231,10 +233,32 @@ async function placeDemoBet(){
  if(message)message.textContent=isSingle?'تم تسجيل القسيمة الافتراضية رقم '+data.bet_id+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.':'تم تسجيل القسيمة المركبة • '+data.legs+' اختيارات • المعامل الإجمالي '+Number(data.odds).toFixed(2)+' • العائد الافتراضي المحتمل '+Number(data.potential_payout).toLocaleString('en-US')+' نقطة.';
  await loadWallet();renderMatches();renderSlip();
 }
+async function syncAllSports(){
+ const btn=document.getElementById('syncAllSportsBtn'),status=document.getElementById('syncAllSportsStatus');
+ if(!btn)return;
+ btn.disabled=true;btn.textContent='جارٍ جلب المباريات...';
+ if(status)status.textContent='جارٍ تحديث جميع الرياضات المدعومة...';
+ try{
+  const {data,error}=await supabase.functions.invoke('sportsapipro-import-all-sports',{body:{days:7}});
+  if(error)throw error;
+  if(data?.skipped){
+   if(status)status.textContent='تم تجاوز التحديث: توجد مزامنة حديثة. رقم العملية '+(data.run_id||'—');
+  }else{
+   if(status)status.textContent='تم جلب '+Number(data?.fixtures_ready||0)+' مباراة من '+Number(data?.sports_requested||0)+' رياضة. '+(data?.errors?.length?'بعض المصادر لم تستجب.':'');
+   await loadMatches(true);
+  }
+ }catch(error){
+  console.error('Multi-sport sync failed:',error);
+  if(status)status.textContent='تعذر تحديث المباريات: '+(error?.message||'خطأ اتصال');
+ }finally{
+  btn.disabled=false;btn.textContent='تحديث جميع الرياضات';
+ }
+}
 document.getElementById('simulateBtn').addEventListener('click',placeDemoBet);
 document.getElementById('stake')?.addEventListener('input',renderSlip);
 supabase.auth.onAuthStateChange(()=>{loadWallet();});
 document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);
+document.getElementById('syncAllSportsBtn')?.addEventListener('click',syncAllSports);
 document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));
 document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
 renderSlip();loadWallet();loadMatches();
