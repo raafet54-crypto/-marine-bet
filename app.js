@@ -41,7 +41,7 @@ async function loadSportsCatalog(){
  tabs.innerHTML='<button class="sport-tab" role="tab" data-sport="all">🌐 كل الرياضات</button>'+sportCatalog.map(s=>'<button class="sport-tab" role="tab" data-sport="'+esc(s.slug)+'">'+(sportIcons[s.slug]||'🏅')+' '+esc(s.name)+'</button>').join('');
  if(activeSport!=='all'&&!sportCatalog.some(s=>s.slug===activeSport))activeSport=sportCatalog.find(s=>s.slug==='football')?.slug||sportCatalog[0]?.slug;
  tabs.querySelectorAll('.sport-tab').forEach(b=>b.addEventListener('click',()=>{activeSport=b.dataset.sport;expandedMatch=null;renderMatches();}));
- document.getElementById('sportsStat').textContent=String(sportCatalog.length);
+ document.getElementById('sportsStat').textContent=sportCatalog.length+' رياضة';
  const side=document.getElementById('sidebarSports');
  if(side){side.innerHTML=sportCatalog.map(s=>'<button class="sidebar-sport" data-sport="'+esc(s.slug)+'"><span>'+(sportIcons[s.slug]||'🏅')+'</span><b>'+esc(s.name)+'</b><small>›</small></button>').join('');side.querySelectorAll('[data-sport]').forEach(b=>b.addEventListener('click',()=>{activeSport=b.dataset.sport;expandedMatch=null;renderMatches();side.querySelectorAll('.sidebar-sport').forEach(x=>x.classList.toggle('active',x===b));}));}
 }
