@@ -86,6 +86,9 @@ async function loadMatches(silent=false){
   const leagueBox=document.getElementById('leagueList');
   if(leagueBox){const leagues=[...new Set(matchesCache.map(m=>m.competition).filter(Boolean))].slice(0,18);leagueBox.innerHTML=leagues.length?leagues.map(name=>'<div class="league-item"><span>🏆</span><b>'+esc(name)+'</b></div>').join(''):'<div class="league-empty">لا توجد بطولات متاحة حالياً</div>';}
   document.getElementById('matchesStat').textContent=String(matchesCache.length);
+  const liveCount=matchesCache.filter(m=>m.status==='live').length;
+  const liveDot=document.querySelector('.league-toolbar .live-dot');
+  if(liveDot){liveDot.classList.toggle('is-live',liveCount>0);liveDot.setAttribute('aria-label',liveCount>0?'توجد مباريات مباشرة':'لا توجد مباريات مباشرة');}
   connectionState('متصل • '+matchesCache.length+' مباراة',true);
   renderMatches();
  }catch(error){console.error(error);connectionState('تعذر تحميل البيانات');if(!silent)matchesEl.innerHTML='<div class="slip-empty">تعذر تحميل المباريات أو قوالب الأسواق. أعد المحاولة بعد التحقق من الاتصال والصلاحيات.</div>';}
