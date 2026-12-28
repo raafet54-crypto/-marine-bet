@@ -4,7 +4,7 @@ const SUPABASE_KEY='sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let activeSport='all',selections=[],expandedMatch=null,matchesCache=[],sportCatalog=[],templatesBySport={},modelOddsByMatch={},activeDay='all',favoritesOnly=false,favorites=new Set(),marketFilter='all',activeView='all',collapsedLeagues=new Set();
-let currentUser=null,currentBalance=0;
+let currentUser=null,currentBalance=0,autoSyncStarted=false,syncInProgress=false;
 const matchesEl=document.getElementById('matches'),slipEl=document.getElementById('slipItems');
 const sportIcons={football:'⚽',basketball:'🏀',tennis:'🎾',volleyball:'🏐',handball:'🤾','ice-hockey':'🏒',esports:'🎮',baseball:'⚾','american-football':'🏈',rugby:'🏉','table-tennis':'🏓',badminton:'🏸',boxing:'🥊',mma:'🥋',golf:'⛳',snooker:'🎱',pool:'🎱',darts:'🎯',motorsport:'🏎️','formula-1':'🏎️',cycling:'🚴',athletics:'🏃',swimming:'🏊',skiing:'🎿',chess:'♟️','horse-racing':'🏇'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,7 +23,7 @@ async function loadWallet(){
    currentBalance=Number(data?.demo_credits||0);
     const syncBtn=document.getElementById('syncAllSportsBtn');
     if(syncBtn)syncBtn.hidden=!(data?.role==='admin'&&data?.is_active===true);
-    if(data?.role==='admin'&&data?.is_active===true)syncAllSports();
+    if(data?.role==='admin'&&data?.is_active===true&&!autoSyncStarted){autoSyncStarted=true;syncAllSports();}
    if(status)status.innerHTML='الرصيد الافتراضي: <b>'+currentBalance.toLocaleString('en-US')+'</b> نقطة';
   }
  }catch(error){
@@ -235,6 +235,8 @@ async function placeDemoBet(){
  await loadWallet();renderMatches();renderSlip();
 }
 async function syncAllSports(){
+ if(syncInProgress)return;
+ syncInProgress=true;
  const btn=document.getElementById('syncAllSportsBtn'),status=document.getElementById('syncAllSportsStatus');
  if(!btn)return;
  btn.disabled=true;btn.textContent='جارٍ جلب المباريات...';
@@ -252,6 +254,7 @@ async function syncAllSports(){
   console.error('Multi-sport sync failed:',error);
   if(status)status.textContent='تعذر تحديث المباريات: '+(error?.message||'خطأ اتصال');
  }finally{
+  syncInProgress=false;
   btn.disabled=false;btn.textContent='تحديث جميع الرياضات';
  }
 }
