@@ -56,10 +56,14 @@ Deno.serve(async (req: Request) => {
 
     const pick = game === "roulette" ? Number(body.pick) : null;
     const target = game === "crash" ? Number(body.cashout_at) : null;
-    if (game === "roulette" && (!Number.isInteger(pick) || pick < 0 || pick > 36))
-      return respond({ error: "pick_must_be_0_to_36" }, 400);
-    if (game === "crash" && (!Number.isFinite(target) || target < 1.01 || target > 10))
-      return respond({ error: "cashout_target_must_be_1_01_to_10" }, 400);
+    if (game === "roulette") {
+      if (pick === null || !Number.isInteger(pick) || pick < 0 || pick > 36)
+        return respond({ error: "pick_must_be_0_to_36" }, 400);
+    }
+    if (game === "crash") {
+      if (target === null || !Number.isFinite(target) || target < 1.01 || target > 10)
+        return respond({ error: "cashout_target_must_be_1_01_to_10" }, 400);
+    }
 
     // The database serializes requests per wallet and returns the stored round on replay.
     // A retry may calculate a different random outcome here; the first committed result wins.
