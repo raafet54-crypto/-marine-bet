@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#061326">
-<title>MARINE BET | Casino Demo</title>
+<title>MARINE BET | Casino</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="casino.css?v=marine-originals-wallet-v1">
+<link rel="stylesheet" href="casino.css?v=marine-wallet-only-v2">
 </head>
 <body>
 <div class="demo-ribbon">MARINE BET • مساحة ترفيهية تجريبية — نقاط افتراضية فقط</div>
 <header class="top"><a class="brand" href="index.html"><img src="assets/marine-bet-logo.webp" alt="MARINE BET"><span><b>MARINE <i>BET</i></b><small>SPORTS • CASINO DEMO</small></span></a><nav><a href="index.html">الرياضة</a><a class="selected" href="casino.html">الكازينو</a><a href="index.html#slip">القسيمة</a></nav><a class="account" href="login.html">حسابي</a></header>
 <main class="wrap">
 <section class="hero">
- <div class="hero-copy"><span class="eyebrow">WELCOME TO THE MARINE LOUNGE</span><h1>اكتشف عالم <em>MARINE BET</em></h1><p>كتالوج ألعاب DemoSlot التجريبية، بتصنيفات واضحة وتشغيل عند الطلب.</p><div class="hero-actions"><a href="#lobby" class="gold-btn">اكتشف الألعاب <b>←</b></a><span class="safe-note">رصيد البداية: 0 نقطة</span></div></div>
+ <div class="hero-copy"><span class="eyebrow">WELCOME TO THE MARINE LOUNGE</span><h1>اكتشف عالم <em>MARINE BET</em></h1><p>ألعاب MARINE التجريبية المرتبطة مباشرة بمحفظتك الافتراضية.</p><div class="hero-actions"><a href="#lobby" class="gold-btn">اكتشف الألعاب <b>←</b></a><span class="safe-note">رصيد البداية: 0 نقطة</span></div></div>
  <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="coin">MB</div><div class="spark spark-a">✦</div><div class="spark spark-b">✧</div><div class="hero-chip">CASINO<br><b>LOUNGE</b></div></div>
  <div class="hero-foot"><span>✦ تجربة رقمية</span><span>● ألعاب تجريبية</span><span>◈ تصميم متوافق مع الهاتف</span></div>
 </section>
 <section class="marine-originals" id="marine-originals">
- <div class="section-heading"><div><span class="eyebrow">MARINE ORIGINALS • SERVER VERIFIED</span><h2>ألعاب MARINE التجريبية</h2><p>الرصيد يُخصم ويُحدّث من الخادم. لا تمنح الألعاب الخارجية نقاطاً.</p></div><span class="demo-tag">VIRTUAL WALLET</span></div>
+ <div class="section-heading"><div><span class="eyebrow">MARINE ORIGINALS • SERVER VERIFIED</span><h2>ألعاب MARINE التجريبية</h2><p>الرصيد والنتائج تتم معالجتهما عبر خادم MARINE BET.</p></div><span class="demo-tag">VIRTUAL WALLET</span></div>
  <div class="original-wallet">رصيدك الافتراضي: <b id="originalBalance">—</b> نقطة <a href="login.html">تسجيل الدخول / الحساب</a></div>
  <div class="original-games">
   <article class="original-game"><span class="game-badge">MARINE ORIGINAL</span><h3>الروليت الافتراضي</h3><p>اختر رقماً من 0 إلى 36. نتيجة الجولة تُولّد على الخادم.</p><label>رقمك <input id="roulettePick" type="number" min="0" max="36" step="1" value="7"></label><label>قيمة الجولة <input id="rouletteStake" type="number" min="1" max="10000" step="1" value="10"></label><button id="playRoulette" class="play-demo" type="button">العب الروليت</button><p id="rouletteResult" class="original-result" aria-live="polite"></p></article>
@@ -26,18 +26,9 @@
  </div>
  <small class="original-disclaimer">نسخة محاكاة ترفيهية فقط. لا إيداع ولا سحب ولا قيمة مالية حقيقية. الألعاب لا تضمن الفوز.</small>
 </section>
-<section class="promo-row"><article class="promo-card featured"><div><small>MARINE ORIGINALS</small><h2>ألعاب بطابع MARINE</h2><p>كتالوج ألعاب DemoSlot يتحدّث من المصدر.</p></div><span class="promo-symbol">⚓</span></article><article class="promo-card live"><div><small>TABLE GAMES</small><h2>ألعاب الطاولة</h2><p>قريباً ضمن النسخة التجريبية.</p></div><span class="promo-symbol">♠</span></article></section>
-<section id="lobby" class="lobby">
- <div class="section-heading"><div><span class="eyebrow">EXPLORE THE LOBBY</span><h2>ردهة الألعاب</h2><p>اختر تصنيفاً أو ابحث عن لعبة.</p></div><span class="demo-tag">DEMO MODE</span></div>
- <div class="tools"><label class="search"><span>⌕</span><input id="gameSearch" type="search" placeholder="ابحث عن لعبة..." autocomplete="off"></label><button id="favoritesOnly" class="favorite-filter" aria-pressed="false">☆ المفضلة</button></div>
- <div class="provider-filter"><label for="providerSelect">PROVIDERS:</label><select id="providerSelect"><option value="">All Game Providers</option></select></div>
- <div class="categories" id="categories"><button class="active" data-category="all">الكل</button><button data-category="slots">Slots</button><button data-category="table">ألعاب الطاولة</button><button data-category="crash">Crash & Arcade</button><button data-category="originals">MARINE Originals</button></div>
- <div class="game-grid" id="gameGrid"></div>
- <p class="empty" id="emptyState" hidden>لا توجد ألعاب تطابق بحثك حالياً.</p>
-</section>
-<section class="freedemo-test" id="freedemo-test"><div class="section-heading"><div><span class="eyebrow">NEW DEMO SOURCE</span><h2>FreeDemo.Games</h2><p>اختبار تكاملي معلّق إلى حين موافقة FreeDemo.Games.</p></div><span class="demo-tag">EXTERNAL DEMO</span></div><article class="freedemo-card"><div><span class="game-badge">Pragmatic Play</span><h3>Gates of Olympus</h3><p>لعبة تجريبية خارج كتالوج DemoSlot، تعمل عبر أداة FreeDemo الرسمية.</p><button id="playFreeDemo" class="play-demo" type="button" disabled>اللعبة متوقفة مؤقتاً — بانتظار موافقة FreeDemo</button></div></article></section>
-<section class="notice"><span>ⓘ</span><p><b>ملاحظة مهمة:</b> الألعاب المعروضة هي عروض مجانية من DemoSlot وتُحمّل بعد ضغط Play. لا توجد إيداعات أو سحوبات أو أموال حقيقية. ألعاب MARINE Originals تستخدم محفظة افتراضية داخلية، أما ألعاب DemoSlot الخارجية فلا تخصم أو تضيف رصيداً. يمكن تصفية الألعاب حسب مزوّدها، بما في ذلك Pragmatic Play عندما تكون متاحة في كتالوج DemoSlot.</p></section>
+<section class="promo-row"><article class="promo-card featured"><div><small>MARINE ORIGINALS</small><h2>ألعاب بطابع MARINE</h2><p>ألعاب MARINE مرتبطة بالمحفظة الافتراضية.</p></div><span class="promo-symbol">⚓</span></article><article class="promo-card live"><div><small>TABLE GAMES</small><h2>ألعاب الطاولة</h2><p>قريباً ضمن النسخة التجريبية.</p></div><span class="promo-symbol">♠</span></article></section>
+<section class="notice"><span>ⓘ</span><p><b>ملاحظة:</b> جميع الألعاب المعروضة في هذه الصفحة هي ألعاب MARINE التي ترتبط بمحفظة النقاط الافتراضية. تم إيقاف كتالوج DemoSlot والألعاب الخارجية التي لا تدعم تكاملاً موثوقاً مع المحفظة.</p></section>
 </main>
 <footer><a class="brand" href="index.html"><img src="assets/marine-bet-logo.webp" alt=""><span><b>MARINE <i>BET</i></b><small>VIRTUAL ENTERTAINMENT</small></span></a><span>© MARINE BET • DEMO EXPERIENCE</span></footer>
-<script defer src="./casino.js?v=marine-originals-wallet-v1"></script>
+<script defer src="./casino.js?v=marine-wallet-only-v2"></script>
 </body></html>
