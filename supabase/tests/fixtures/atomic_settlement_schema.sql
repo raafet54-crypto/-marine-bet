@@ -49,6 +49,9 @@ create table public.demo_rounds(
  result text not null,
  created_at timestamptz default now()
 );
+create function public.game_wallet_deduct(text,uuid,uuid,bigint) returns jsonb language sql as 'select ''{}''::jsonb';
+grant execute on function public.game_wallet_deduct(text,uuid,uuid,bigint) to authenticated;
+
 insert into public.games(name,slug,category,demo_mode,active)
 values ('Ocean Roulette','ocean-roulette','roulette',true,true),
        ('Ocean Crash','ocean-crash','crash',true,true);
