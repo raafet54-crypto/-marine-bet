@@ -167,7 +167,7 @@ immutable
 strict
 set search_path = pg_catalog
 as $function$
-  select pg_catalog.trim(both '-' from pg_catalog.regexp_replace(pg_catalog.lower(pg_catalog.trim(p_name)), '[^[:alnum:]]+', '-', 'g'));
+  select pg_catalog.btrim(pg_catalog.regexp_replace(pg_catalog.lower(pg_catalog.btrim(p_name)), '[^[:alnum:]]+', '-', 'g'), '-');
 $function$;
 
 commit;
