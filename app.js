@@ -23,6 +23,7 @@ async function loadWallet(){
    currentBalance=Number(data?.demo_credits||0);
     const syncBtn=document.getElementById('syncAllSportsBtn');
     if(syncBtn)syncBtn.hidden=!(data?.role==='admin'&&data?.is_active===true);
+    if(data?.role==='admin'&&data?.is_active===true)syncAllSports();
    if(status)status.innerHTML='الرصيد الافتراضي: <b>'+currentBalance.toLocaleString('en-US')+'</b> نقطة';
   }
  }catch(error){
