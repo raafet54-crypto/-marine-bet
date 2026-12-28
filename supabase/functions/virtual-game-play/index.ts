@@ -54,14 +54,14 @@ Deno.serve(async (req: Request) => {
     if (!["roulette", "crash"].includes(game)) return respond({ error: "unsupported_game" }, 400);
     if (!Number.isSafeInteger(stake) || stake < 1 || stake > 10000) return respond({ error: "invalid_stake" }, 400);
 
-    const pick = game === "roulette" ? Number(body.pick) : null;
-    const target = game === "crash" ? Number(body.cashout_at) : null;
+    const pick = game === "roulette" ? Number(body.pick) : 0;
+    const target = game === "crash" ? Number(body.cashout_at) : 1;
     if (game === "roulette") {
-      if (pick === null || !Number.isInteger(pick) || pick < 0 || pick > 36)
+      if (!Number.isInteger(pick) || pick < 0 || pick > 36)
         return respond({ error: "pick_must_be_0_to_36" }, 400);
     }
     if (game === "crash") {
-      if (target === null || !Number.isFinite(target) || target < 1.01 || target > 10)
+      if (!Number.isFinite(target) || target < 1.01 || target > 10)
         return respond({ error: "cashout_target_must_be_1_01_to_10" }, 400);
     }
 
