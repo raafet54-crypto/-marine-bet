@@ -267,8 +267,19 @@ document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()
 document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
 renderSlip();loadWallet();loadMatches();
 
-// Refresh the displayed database snapshot automatically while the page is open.
-setInterval(()=>{if(document.visibilityState==='visible')loadMatches(true);},60000);
+// Supabase Realtime: refresh only when source rows actually change.
+const marineRealtime = supabase.channel('marine-bet-public-live')
+ .on('postgres_changes',{event:'*',schema:'public',table:'matches'},()=>{if(document.visibilityState==='visible')loadMatches(true);})
+ .on('postgres_changes',{event:'*',schema:'public',table:'markets'},()=>{if(document.visibilityState==='visible')loadMatches(true);})
+ .on('postgres_changes',{event:'*',schema:'public',table:'selections'},()=>{if(document.visibilityState==='visible')loadMatches(true);})
+ .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},payload=>{
+   const changedId=payload.new?.id||payload.old?.id;
+   if(currentUser&&changedId===currentUser.id)loadWallet();
+ })
+ .subscribe((status)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Marine Realtime connection:',status);});
+
+// Keep a low-frequency recovery refresh in case a device temporarily loses its Realtime connection.
+setInterval(()=>{if(document.visibilityState==='visible'&&marineRealtime.state!=='joined')loadMatches(true);},60000);
 
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();activeView=b.dataset.view;expandedMatch=null;renderMatches();document.getElementById('sports')?.scrollIntoView({behavior:'smooth',block:'start'});}));
 
