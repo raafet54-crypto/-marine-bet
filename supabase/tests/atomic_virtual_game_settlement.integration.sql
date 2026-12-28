@@ -20,7 +20,7 @@ select public.settle_virtual_game_round(
  '20000000-0000-4000-8000-000000000001',
  'ocean-roulette',10,25,'{"won":true,"test":true}'::jsonb
 );
-do $$ begin
+do $test$$test$ begin
  if (select demo_credits from public.profiles where id='10000000-0000-4000-8000-000000000001')<>115 then
   raise exception 'win balance mismatch';
  end if;
@@ -30,7 +30,7 @@ do $$ begin
  if (select count(*) from public.wallet_transactions where user_id='10000000-0000-4000-8000-000000000001')<>2 then
   raise exception 'expected debit and credit ledger rows';
  end if;
-end $$;
+end $test$$test$;
 
 -- Replay returns original round without another debit or payout.
 select public.settle_virtual_game_round(
@@ -38,14 +38,14 @@ select public.settle_virtual_game_round(
  '20000000-0000-4000-8000-000000000001',
  'ocean-roulette',10,999,'{"won":false,"retry":true}'::jsonb
 );
-do $$ begin
+do $test$$test$ begin
  if (select demo_credits from public.profiles where id='10000000-0000-4000-8000-000000000001')<>115 then
   raise exception 'replay changed balance';
  end if;
  if (select count(*) from public.demo_rounds where user_id='10000000-0000-4000-8000-000000000001')<>1 then
   raise exception 'replay created duplicate round';
  end if;
-end $$;
+end $test$$test$;
 
 -- Loss settlement: 100 - 20 = 80, no credit row.
 select public.settle_virtual_game_round(
@@ -53,14 +53,14 @@ select public.settle_virtual_game_round(
  '20000000-0000-4000-8000-000000000002',
  'ocean-crash',20,0,'{"won":false}'::jsonb
 );
-do $$ begin
+do $test$$test$ begin
  if (select demo_credits from public.profiles where id='10000000-0000-4000-8000-000000000001')<>95 then
   raise exception 'loss balance mismatch';
  end if;
-end $$;
+end $test$$test$;
 
 -- Insufficient balance must roll back all writes.
-do $$ begin
+do $test$$test$ begin
  begin
   perform public.settle_virtual_game_round(
    '10000000-0000-4000-8000-000000000002',
@@ -77,22 +77,22 @@ do $$ begin
  if exists(select 1 from public.demo_rounds where request_id='20000000-0000-4000-8000-000000000003') then
   raise exception 'insufficient balance stored round';
  end if;
-end $$;
+end $test$$test$;
 
 
 -- Forced ledger failure must roll back the preceding balance update and debit insert.
 reset role;
 create or replace function public.test_reject_game_credit()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $test$
 begin
  if new.transaction_type='game_credit' then raise exception 'forced test ledger failure'; end if;
  return new;
-end $;
+end $test$;
 create trigger test_reject_game_credit
 before insert on public.wallet_transactions
 for each row execute function public.test_reject_game_credit();
 
-do $ begin
+do $test$ begin
  begin
   perform public.settle_virtual_game_round(
    '10000000-0000-4000-8000-000000000001',
@@ -113,13 +113,13 @@ do $ begin
  if exists(select 1 from public.game_wallet_operations where session_id='20000000-0000-4000-8000-000000000006') then
   raise exception 'failed settlement stored wallet operations';
  end if;
-end $;
+end $test$;
 reset role;
 drop trigger test_reject_game_credit on public.wallet_transactions;
 drop function public.test_reject_game_credit();
 
 -- Inactive player is rejected.
-do $$ begin
+do $test$$test$ begin
  begin
   perform public.settle_virtual_game_round(
    '10000000-0000-4000-8000-000000000003',
@@ -130,10 +130,10 @@ do $$ begin
  exception when others then
   if sqlerrm='inactive player was accepted' then raise; end if;
  end;
-end $$;
+end $test$$test$;
 
 -- Reusing a request UUID for different stake is rejected.
-do $$ begin
+do $test$$test$ begin
  begin
   perform public.settle_virtual_game_round(
    '10000000-0000-4000-8000-000000000001',
@@ -144,10 +144,10 @@ do $$ begin
  exception when others then
   if sqlerrm='request collision was accepted' then raise; end if;
  end;
-end $$;
+end $test$$test$;
 
 reset role;
-do $ begin
+do $test$ begin
  if has_function_privilege('authenticated','public.game_wallet_deduct(text,uuid,uuid,bigint)','EXECUTE') then
   raise exception 'authenticated can execute legacy wallet debit RPC';
  end if;
@@ -163,5 +163,5 @@ do $ begin
  if not has_function_privilege('service_role','public.settle_virtual_game_round(uuid,uuid,text,bigint,bigint,jsonb)','EXECUTE') then
   raise exception 'service_role cannot execute settlement';
  end if;
-end $$;
+end $test$$test$;
 select 'atomic settlement integration tests passed' as result;
