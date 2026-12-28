@@ -6,6 +6,7 @@ Scope: static repository inspection only. No production database or live deploym
 ## Confirmed repository facts
 - The branch is a static HTML/CSS/JavaScript site deployed separately from this branch through the existing Pages workflow.
 - There is no root `package.json` and no root `LICENSE` file in the inspected branch tree.
+- An orphan `src/main.tsx` exists, but its imports (`./App` and `./style.css`) are absent from the inspected `src` tree; no build configuration or dependency manifest exists. It is not a functioning React application and is not part of the current Pages runtime.
 - Main surfaces are `index.html` + `app.js`, `admin.html` + `admin.js`, `casino.html` + `casino.js`.
 - Supabase JS is imported from esm.sh in browser modules. A public/publishable key is embedded in browser code; this is expected to be public, but security must rely on RLS and server-side authorization, never key secrecy.
 - Admin UI checks the signed-in profile role before rendering the dashboard. This is a UI gate, not proof of database authorization.
