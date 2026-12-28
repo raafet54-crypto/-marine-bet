@@ -147,7 +147,13 @@ do $$ begin
 end $$;
 
 reset role;
-do $$ begin
+do $ begin
+ if has_function_privilege('authenticated','public.game_wallet_deduct(text,uuid,uuid,bigint)','EXECUTE') then
+  raise exception 'authenticated can execute legacy wallet debit RPC';
+ end if;
+ if not has_function_privilege('service_role','public.game_wallet_deduct(text,uuid,uuid,bigint)','EXECUTE') then
+  raise exception 'service_role cannot execute legacy wallet debit RPC';
+ end if;
  if has_function_privilege('anon','public.settle_virtual_game_round(uuid,uuid,text,bigint,bigint,jsonb)','EXECUTE') then
   raise exception 'anon can execute settlement';
  end if;
