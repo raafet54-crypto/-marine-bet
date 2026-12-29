@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -31,6 +32,29 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
+      # GitHub's artifact API can briefly lag behind a successful upload.
+      # Wait until the Pages artifact is visible before calling deploy-pages.
+      - name: Wait for Pages artifact to become available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifacts_url="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100"
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${artifacts_url}" |
+              jq -e '.artifacts[]? | select(.name == "github-pages" and .expired == false)' >/dev/null; then
+              echo "github-pages artifact is available."
+              exit 0
+            fi
+            echo "Pages artifact not visible yet (attempt ${attempt}/12); waiting 5 seconds."
+            sleep 5
+          done
+          echo "::error::github-pages artifact did not become visible after 60 seconds."
+          exit 1
 
       - name: Deploy
         id: deployment
