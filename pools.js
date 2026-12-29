@@ -27,11 +27,16 @@ async function openPool(id){
  if(error){notice('لا يمكنك فتح هذه المسابقة أو أنها غير متاحة.','error');return}
  selectedPool=p;
  const owner=p.owner_id===user.id;
+ const membership=await supabase.from('prediction_pool_members').select('user_id').eq('pool_id',id).eq('user_id',user.id).maybeSingle();
+ const isMember=!!membership.data;
  $('poolDetail').classList.remove('hidden');
  $('poolDetail').innerHTML='<div class="section-head"><div><h2>'+esc(p.title)+'</h2><div class="meta"><span>'+esc(p.competition||'بدون بطولة')+'</span><span>'+(p.visibility==='public'?'عامة':'خاصة')+'</span><span>الحالة: '+esc(p.status)+'</span></div></div><button id="closePool" class="secondary">إغلاق</button></div>'+
  (owner?'<p class="meta">رمز الدعوة الخاص: <b>'+esc(p.invite_code)+'</b> — شاركه مع أعضاء المسابقة فقط.</p>':'')+
+ (!isMember && p.visibility==='public' && p.status==='open'?'<p><button id="joinPublicPool">انضم إلى المسابقة العامة</button></p>':'')+
  '<div class="detail-grid"><section><h3>توقع نتيجة مباراة</h3><label>المباراة<select id="predictionMatch"><option value="">جارٍ تحميل المباريات...</option></select></label><div class="score-inputs"><label>صاحب الأرض<input id="homeScore" type="number" min="0" max="99" value="1"></label><label>الضيف<input id="awayScore" type="number" min="0" max="99" value="0"></label></div><button id="savePrediction" '+(p.status!=='open'?'disabled':'')+'>حفظ التوقع</button><p class="meta">3 نقاط للنتيجة الدقيقة، ونقطة لتوقع الفائز أو التعادل. تغلق التوقعات عند بداية المباراة أو موعد إغلاق المسابقة.</p></section><section><h3>الترتيب</h3><div id="standingsBox" class="empty">جارٍ تحميل الترتيب...</div></section></div>';
  $('closePool').addEventListener('click',()=>$('poolDetail').classList.add('hidden'));
+ if(!isMember && !owner){$('savePrediction').disabled=true;$('predictionMatch').disabled=true;}
+ if($('joinPublicPool')) $('joinPublicPool').addEventListener('click',async()=>{const b=$('joinPublicPool');b.disabled=true;const {error}=await supabase.rpc('join_prediction_pool',{p_pool_id:p.id,p_invite_code:null});if(error){b.disabled=false;notice('تعذر الانضمام: '+error.message,'error');return;}notice('انضممت إلى المسابقة.','success');await openPool(p.id);});
  await Promise.all([loadPredictionMatches(),loadStandings()]);
  $('savePrediction').addEventListener('click',savePrediction);
 }
@@ -49,6 +54,7 @@ async function loadStandings(){
 async function savePrediction(){
  const match=Number($('predictionMatch').value),home=Number($('homeScore').value),away=Number($('awayScore').value);
  if(!match){notice('اختر مباراة أولاً.','error');return}
+ if(!Number.isInteger(home)||!Number.isInteger(away)||home<0||away<0||home>99||away>99){notice('أدخل نتيجتين صحيحتين بين 0 و99.','error');return}
  const b=$('savePrediction');b.disabled=true;
  const {data,error}=await supabase.rpc('submit_match_prediction',{p_pool_id:selectedPool.id,p_match_id:match,p_home_score:home,p_away_score:away});
  b.disabled=false;
