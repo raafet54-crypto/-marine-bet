@@ -106,8 +106,8 @@ async function loadMatches(silent=false){
    if(m.status==='live'){
     // Providers can leave old fixtures marked live. Exclude stale events.
     if(!Number.isFinite(startMs)||startMs>nowMs+30*60*1000)return false;
-    const maxLiveAgeMs=m.sports.slug==='cricket'?120*60*60*1000:
-      m.sports.slug==='tennis'?24*60*60*1000:18*60*60*1000;
+    const maxLiveAgeMs=m.sports.slug==='cricket'?10*60*60*1000:
+      m.sports.slug==='tennis'?8*60*60*1000:6*60*60*1000;
     return nowMs-startMs<=maxLiveAgeMs;
    }
    if(!['upcoming','scheduled'].includes(m.status))return false;
@@ -120,6 +120,9 @@ async function loadMatches(silent=false){
    if(modelError){console.warn('Model odds unavailable:',modelError.message);}
    else (modelRows||[]).forEach(row=>{(modelOddsByMatch[row.match_id]??={})[row.market_type]??=[];modelOddsByMatch[row.match_id][row.market_type][row.selection_index-1]=row;});
   }
+  // Do not show stale provider fixtures that have no usable market or odds.
+  // This prevents completed/stale cricket scores being presented as active events.
+  matchesCache=matchesCache.filter(m=>getMarkets(m).length>0);
   const leagueBox=document.getElementById('leagueList');
   if(leagueBox){const leagues=[...new Set(matchesCache.map(m=>m.competition).filter(Boolean))].slice(0,18);leagueBox.innerHTML=leagues.length?leagues.map(name=>'<div class="league-item"><span>🏆</span><b>'+esc(name)+'</b></div>').join(''):'<div class="league-empty">لا توجد بطولات متاحة حالياً</div>';}
   document.getElementById('matchesStat').textContent=String(matchesCache.length);
