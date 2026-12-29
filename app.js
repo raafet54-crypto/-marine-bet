@@ -23,7 +23,8 @@ async function loadWallet(){
    currentBalance=Number(data?.demo_credits||0);
     const syncBtn=document.getElementById('syncAllSportsBtn');
     if(syncBtn)syncBtn.hidden=!(data?.role==='admin'&&data?.is_active===true);
-    if(data?.role==='admin'&&data?.is_active===true&&!autoSyncStarted){autoSyncStarted=true;syncAllSports();}
+    // Sync is operator-triggered from the admin button; do not launch a second
+    // import automatically on every admin page load (cron already runs it).
    if(status)status.innerHTML='الرصيد الافتراضي: <b>'+currentBalance.toLocaleString('en-US')+'</b> نقطة';
   }
  }catch(error){
@@ -59,10 +60,18 @@ async function loadMatches(silent=false){
  try{
   await loadSportsCatalog();await loadTemplates();
   // Real fixtures are read-only source data; simulated markets are layered from our own templates.
-  const {data,error}=await supabase.from('matches')
-   .select('id,competition,status,home_score,away_score,minute,starts_at,demo_mode,source,sports(id,name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),markets(id,name,market_type,active,odds_mode,is_simulated,odds_source,selections(id,name,odds,active,odds_mode))')
-   .in('status',['upcoming','scheduled','live']).order('starts_at',{ascending:true});
-  if(error)throw error;
+  // Fetch future fixtures and recent live fixtures separately. Old provider rows
+  // incorrectly left as "live" must never occupy the first PostgREST page.
+  const baseSelect='id,competition,status,home_score,away_score,minute,starts_at,demo_mode,source,sports(id,name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name)';
+  const nowIso=new Date().toISOString();
+  const liveFloor=new Date(Date.now()-10*60*60*1000).toISOString();
+  const [upcomingResult,liveResult]=await Promise.all([
+   supabase.from('matches').select(baseSelect).in('status',['upcoming','scheduled']).gte('starts_at',nowIso).order('starts_at',{ascending:true}).limit(1000),
+   supabase.from('matches').select(baseSelect).eq('status','live').gte('starts_at',liveFloor).lte('starts_at',new Date(Date.now()+30*60*1000).toISOString()).order('starts_at',{ascending:false}).limit(300)
+  ]);
+  if(upcomingResult.error)throw upcomingResult.error;
+  if(liveResult.error)throw liveResult.error;
+  const data=[...(liveResult.data||[]),...(upcomingResult.data||[])];
 
   // Load markets and selections explicitly. This avoids missing nested PostgREST
   // relations on some deployments and guarantees the match card receives its odds.
@@ -305,10 +314,16 @@ document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favorit
 renderSlip();loadWallet();loadMatches();
 
 // Supabase Realtime: refresh only when source rows actually change.
+let matchReloadTimer=null;
+function scheduleMatchReload(){
+ if(document.visibilityState!=='visible')return;
+ clearTimeout(matchReloadTimer);
+ matchReloadTimer=setTimeout(()=>loadMatches(true),1200);
+}
 const marineRealtime = supabase.channel('marine-bet-public-live')
- .on('postgres_changes',{event:'*',schema:'public',table:'matches'},()=>{if(document.visibilityState==='visible')loadMatches(true);})
- .on('postgres_changes',{event:'*',schema:'public',table:'markets'},()=>{if(document.visibilityState==='visible')loadMatches(true);})
- .on('postgres_changes',{event:'*',schema:'public',table:'selections'},()=>{if(document.visibilityState==='visible')loadMatches(true);})
+ .on('postgres_changes',{event:'*',schema:'public',table:'matches'},scheduleMatchReload)
+ .on('postgres_changes',{event:'*',schema:'public',table:'markets'},scheduleMatchReload)
+ .on('postgres_changes',{event:'*',schema:'public',table:'selections'},scheduleMatchReload)
  .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},payload=>{
    const changedId=payload.new?.id||payload.old?.id;
    if(currentUser&&changedId===currentUser.id)loadWallet();
@@ -316,7 +331,7 @@ const marineRealtime = supabase.channel('marine-bet-public-live')
  .subscribe((status)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Marine Realtime connection:',status);});
 
 // Keep a low-frequency recovery refresh in case a device temporarily loses its Realtime connection.
-setInterval(()=>{if(document.visibilityState==='visible'&&marineRealtime.state!=='joined')loadMatches(true);},60000);
+setInterval(()=>{if(document.visibilityState==='visible'&&marineRealtime.state!=='joined')scheduleMatchReload();},60000);
 
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();activeView=b.dataset.view;expandedMatch=null;renderMatches();document.getElementById('sports')?.scrollIntoView({behavior:'smooth',block:'start'});}));
 
