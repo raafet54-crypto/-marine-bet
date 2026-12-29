@@ -59,3 +59,46 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # Verify the deployed website from the GitHub Actions runner itself.
+      - name: Smoke-test live Pages site
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          test -n "${SITE_URL}"
+          files=(
+            ""
+            "app.js?v=valid-market-filter-20261229"
+            "styles.css?v=sharpline-instrument-20261229"
+            "login.html"
+            "login.js"
+            "casino.html"
+            "casino.js"
+            "casino.css"
+            "pools.html"
+            "pools.js"
+            "pools.css"
+            "assets/marine-bet-logo.webp"
+          )
+          for path in "${files[@]}"; do
+            url="${SITE_URL}${path}"
+            success=0
+            for attempt in {1..12}; do
+              if curl --fail --silent --show-error --location --output /tmp/pages-smoke-response "${url}"; then
+                success=1
+                break
+              fi
+              echo "Waiting for Pages propagation: ${path} (attempt ${attempt}/12)"
+              sleep 5
+            done
+            if [ "${success}" -ne 1 ]; then
+              echo "::error::Live Pages resource failed: ${url}"
+              exit 1
+            fi
+            if [ ! -s /tmp/pages-smoke-response ]; then
+              echo "::error::Live Pages resource is empty: ${url}"
+              exit 1
+            fi
+            echo "OK ${url} ($(wc -c < /tmp/pages-smoke-response) bytes)"
+          done
