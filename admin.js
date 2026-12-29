@@ -172,39 +172,40 @@ async function importSportsApiFixtures() {
     notify('يلزم تسجيل الدخول بحساب ADMIN نشط.');
     return;
   }
+  const supportedSports = ['football','basketball','tennis','cricket','ice-hockey','baseball','american-football','rugby','handball','volleyball','futsal','water-polo','table-tennis','badminton','snooker','darts','beach-volleyball','mma','motorsport','esports','australian-rules','floorball','bandy','minifootball','field-hockey','rugby-league','boxing','golf','beach-soccer','netball','pesapallo','horse-racing','winter-sports','kabaddi'];
   button.disabled = true;
   const original = button.textContent;
-  button.textContent = 'جارٍ جلب المباريات...';
+  let totalInserted=0,totalUpdated=0,totalFixtures=0,completed=0;
+  const failures=[];
   try {
-    const { data, error } = await supabase.functions.invoke('sportsapipro-import-all-sports', {
-      body: { days: 2 }
-    });
-    if (error) {
-      let detail = error.message || 'تعذر استدعاء مستورد المباريات.';
-      try {
-        if (error.context && typeof error.context.json === 'function') {
-          const payload = await error.context.json();
-          if (payload?.error) detail = payload.error;
-        }
-      } catch {}
-      throw new Error(detail);
+    for (const sport of supportedSports) {
+      button.textContent = 'جارٍ جلب ' + sport + ' (' + (completed+1) + '/' + supportedSports.length + ')';
+      const {data,error} = await supabase.functions.invoke('sportsapipro-import-all-sports',{body:{days:1,sport,force:true}});
+      if(error) {
+        let detail=error.message||'فشل الطلب';
+        try { if(error.context?.json){const payload=await error.context.json();detail=payload?.error||detail;} } catch {}
+        failures.push({sport,error:detail});
+      } else if(data?.success && !data?.skipped) {
+        totalInserted+=Number(data.inserted||0); totalUpdated+=Number(data.updated||0);
+        totalFixtures+=Number(data.fixtures_ready||0); completed++;
+      } else if(data?.skipped) {
+        failures.push({sport,error:data.reason||'تم تجاوز الدفعة'});
+      } else {
+        failures.push({sport,error:data?.error||'لم تكتمل الدفعة'});
+      }
     }
-    if (data?.error || !data?.success) throw new Error(data?.error || 'فشل استيراد المباريات.');
-    const message = 'اكتمل الجلب: ' + number(data.inserted) + ' جديدة، ' +
-      number(data.updated) + ' محدثة، ' + number(data.skipped) + ' متجاوزة. ' +
-      'الأسواق: ' + number(data.markets_created) + '، الاختيارات الافتراضية: ' +
-      number(data.simulated_selections_created) + '.';
-    notify(message);
-    const detail = $('sportsImportMessage');
-    if (detail) detail.textContent = message + (data.provider_errors?.length ? ' تنبيه: بعض الأيام لم تُجلب.' : '');
+    const message='اكتمل جلب '+completed+' من '+supportedSports.length+' رياضة؛ '+number(totalFixtures)+' مباراة، '+number(totalInserted)+' جديدة و'+number(totalUpdated)+' محدثة.';
+    const detail=$('sportsImportMessage');
+    if(detail)detail.textContent=message+(failures.length?' تعذرت '+failures.length+' دفعات: '+failures.slice(0,5).map(x=>x.sport+': '+x.error).join(' | '):'');
+    notify(failures.length?'اكتملت بعض دفعات الاستيراد مع وجود أخطاء.':'اكتمل استيراد جميع دفعات الرياضات.');
     await loadSportsDashboard();
-  } catch (error) {
-    const detail = $('sportsImportMessage');
-    if (detail) detail.textContent = 'فشل جلب المباريات: ' + (error.message || 'خطأ غير معروف');
-    notify('تعذر استيراد المباريات.');
+  } catch(error) {
+    const detail=$('sportsImportMessage');
+    if(detail)detail.textContent='توقف الاستيراد: '+(error.message||'خطأ غير معروف');
+    notify('توقف استيراد المباريات.');
   } finally {
-    button.disabled = false;
-    button.textContent = original;
+    button.disabled=false;
+    button.textContent=original;
   }
 }
 
