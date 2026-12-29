@@ -239,12 +239,19 @@ async function syncAllSports(){
  syncInProgress=true;
  const btn=document.getElementById('syncAllSportsBtn'),status=document.getElementById('syncAllSportsStatus');
  if(btn){btn.disabled=true;btn.textContent='جارٍ تحديث SportScore...';}
- if(status)status.textContent='تحديث كرة القدم وكرة السلة والكريكيت والتنس من SportScore...';
+ if(status)status.textContent='المرحلة 1/2: طلب بيانات الرياضات الأربع...';
  try{
-  const {data,error}=await supabase.functions.invoke('sportscore-import',{body:{}});
-  if(error)throw error;
-  if(!data?.success)throw new Error(data?.error||'فشل تحديث SportScore');
-  if(status)status.textContent='SportScore: '+Number(data.fixtures_ready||0)+' مباراة؛ '+Number(data.inserted||0)+' جديدة و'+Number(data.updated||0)+' محدثة.';
+  const queued=await supabase.functions.invoke('sportscore-import',{body:{phase:'enqueue'}});
+  if(queued.error)throw queued.error;
+  if(!queued.data?.success||!Array.isArray(queued.data.requests)||queued.data.requests.length!==8)throw new Error('لم يتم تجهيز طلبات SportScore بشكل صحيح');
+  if(status)status.textContent='تم إرسال الطلبات. انتظار استجابة المزود...';
+  await new Promise(resolve=>setTimeout(resolve,10000));
+  if(status)status.textContent='المرحلة 2/2: التحقق من المباريات وحفظها...';
+  const processed=await supabase.functions.invoke('sportscore-import',{body:{phase:'process',requests:queued.data.requests}});
+  if(processed.error)throw processed.error;
+  const data=processed.data;
+  if(!data?.success||data.status!=='success')throw new Error((data?.errors||[]).map(x=>x.error).join('؛ ')||data?.error||'فشل الاستيراد');
+  if(status)status.textContent='SportScore: '+Number(data.events_received||0)+' مباراة مستلمة؛ '+Number(data.inserted||0)+' جديدة و'+Number(data.updated||0)+' محدثة.';
   await loadMatches(true);
  }catch(error){
   console.error('SportScore sync failed:',error);
