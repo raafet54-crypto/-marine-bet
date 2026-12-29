@@ -73,3 +73,12 @@ body.game-open{overflow:hidden}
 .original-result{min-height:48px;margin-top:12px!important;color:#f5d58a!important;font-weight:700}
 .original-disclaimer{display:block;margin-top:14px;color:#aabbd0}
 @media(max-width:680px){.original-games{grid-template-columns:1fr}.marine-originals{padding:15px}.original-wallet a{margin-inline-start:0}}
+
+/* MARINE-BET365 shared Sharpline-inspired instrument palette */
+:root{--bg:#0b0d12;--panel:#14171e;--panel2:#1d212a;--line:#333945;--text:#f2f4f8;--muted:#838b9a;--blue:#7b9be8;--cyan:#4fc3e8;--gold:#f0a93b;color-scheme:dark}
+body{background:#0b0d12!important;color:#f2f4f8!important;font-family:Arial,"Noto Sans Arabic",sans-serif!important}
+header,.panel,.pool-card,.login-card,.player-dashboard,.admin-top,.modal-card,.dashboard-card,.stat-card{background:#14171e!important;border-color:#333945!important;box-shadow:none!important;border-radius:4px!important}
+button,.secondary,.outline-btn{border-radius:3px!important}
+input,select,textarea{background:#0b0d12!important;border-color:#454c5a!important;color:#f2f4f8!important;border-radius:3px!important}
+button[type=submit],.gold-btn{background:#3ecf8e!important;color:#06251a!important;border:0!important}
+a{color:#4fc3e8}
