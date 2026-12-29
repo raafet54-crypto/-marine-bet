@@ -125,4 +125,10 @@ Implementation should use:
 
 ## Current status
 
-This is an integration design committed on a feature branch only. It does not claim that the live Supabase database, deployed website, or wallet has been modified or tested. The next safe implementation step is schema and Edge Function inspection against the connected Supabase project, then an additive migration tailored to the actual deployed schema.
+- The live `MARINE-BET-PRO` database was inspected before changes.
+- An additive migration has been applied: immutable market price history plus the OpenBookie-inspired prediction-pool tables and server-side RPCs.
+- Verification confirmed all six new tables have RLS enabled.
+- A rollback-only integration test exercised pool creation, joining, prediction submission, match scoring and repeated scoring without duplicate points.
+- A rollback-only test confirmed the price-history trigger records both initial and changed selection prices.
+- The existing security advisor still reports four pre-existing warnings on unrelated public admin/game-wallet functions and one mutable search-path warning on an existing casino helper. No new warning was reported for the added private-schema functions.
+- Frontend screens are not wired to the new prediction-pool RPCs yet. The migration and integration plan are committed on this feature branch; the production database has the additive migration, but the GitHub Pages frontend has not changed.
