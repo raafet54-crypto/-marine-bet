@@ -63,6 +63,40 @@ async function loadMatches(silent=false){
    .select('id,competition,status,home_score,away_score,minute,starts_at,demo_mode,source,sports(id,name,slug),home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),markets(id,name,market_type,active,odds_mode,is_simulated,odds_source,selections(id,name,odds,active,odds_mode))')
    .in('status',['upcoming','scheduled','live']).order('starts_at',{ascending:true});
   if(error)throw error;
+
+  // Load markets and selections explicitly. This avoids missing nested PostgREST
+  // relations on some deployments and guarantees the match card receives its odds.
+  const fixtureIds=(data||[]).map(m=>m.id);
+  if(fixtureIds.length){
+   const {data:marketRows,error:marketError}=await supabase.from('markets')
+    .select('id,match_id,name,market_type,active,odds_mode,is_simulated,odds_source')
+    .in('match_id',fixtureIds).eq('active',true);
+   if(marketError)throw marketError;
+   const marketIds=(marketRows||[]).map(m=>m.id);
+   let selectionRows=[];
+   if(marketIds.length){
+    const {data:rows,error:selectionError}=await supabase.from('selections')
+     .select('id,market_id,name,odds,active,odds_mode')
+     .in('market_id',marketIds).eq('active',true);
+    if(selectionError)throw selectionError;
+    selectionRows=rows||[];
+   }
+   const selectionsByMarket=new Map();
+   selectionRows.forEach(s=>{
+    const odd=Number(s.odds);
+    if(!Number.isFinite(odd)||odd<=1)return;
+    if(!selectionsByMarket.has(s.market_id))selectionsByMarket.set(s.market_id,[]);
+    selectionsByMarket.get(s.market_id).push(s);
+   });
+   const marketsByMatch=new Map();
+   (marketRows||[]).forEach(m=>{
+    const validSelections=selectionsByMarket.get(m.id)||[];
+    if(!validSelections.length)return;
+    if(!marketsByMatch.has(m.match_id))marketsByMatch.set(m.match_id,[]);
+    marketsByMatch.get(m.match_id).push({...m,selections:validSelections});
+   });
+   (data||[]).forEach(m=>{m.markets=marketsByMatch.get(m.id)||[];});
+  }
   // Hide stale scheduled/upcoming fixtures: keep live matches, and future fixtures only.
   // A provider can leave an old event marked "scheduled"; its timestamp is authoritative for the public list.
   const nowMs=Date.now();
