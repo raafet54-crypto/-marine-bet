@@ -168,49 +168,25 @@ async function syncProviderOdds() {
 
 async function importSportsApiFixtures() {
   const button = $('importFixturesBtn');
-  if (!button || !currentAdmin || currentAdmin.role !== 'admin' || currentAdmin.is_active === false) {
-    notify('يلزم تسجيل الدخول بحساب ADMIN نشط.');
+  if (!button || !currentAdmin || currentAdmin.role !== 'admin' || currentAdmin.is_active !== true) {
+    notify('يلزم حساب ADMIN نشط.');
     return;
   }
-  const supportedSports = ['football','basketball','tennis','cricket','ice-hockey','baseball','american-football','rugby','handball','volleyball','futsal','water-polo','table-tennis','badminton','snooker','darts','beach-volleyball','mma','motorsport','esports','australian-rules','floorball','bandy','minifootball','field-hockey','rugby-league','boxing','golf','beach-soccer','netball','pesapallo','horse-racing','winter-sports','kabaddi'];
   button.disabled = true;
   const original = button.textContent;
-  let totalInserted=0,totalUpdated=0,totalFixtures=0,completed=0;
-  const failures=[];
+  const message = $('sportsImportMessage');
+  button.textContent = 'جارٍ جلب مباريات SportScore...';
+  if(message)message.textContent='يتم جلب كرة القدم وكرة السلة والكريكيت والتنس فقط.';
   try {
-    for (const sport of supportedSports) {
-      button.textContent = 'جارٍ جلب ' + sport + ' (' + (completed+1) + '/' + supportedSports.length + ')';
-      const {data,error} = await supabase.functions.invoke('sportsapipro-import-all-sports',{body:{days:1,sport,force:true}});
-      if(error) {
-        let detail=error.message||'فشل الطلب';
-        try { if(error.context?.json){const payload=await error.context.json();detail=payload?.error||detail;} } catch {}
-        failures.push({sport,error:detail});
-        if (error.context?.status === 429 || /429|daily quota|rate limit/i.test(detail)) {
-          failures.push({sport:'—',error:'تم إيقاف بقية الدفعات لحماية حصة المزود اليومية.'});
-          break;
-        }
-      } else if(data?.quota_exceeded || /429|daily quota|rate limit/i.test(data?.error||'')) {
-        failures.push({sport,error:data.error||'تجاوز حد الطلبات اليومي'});
-        failures.push({sport:'—',error:'تم إيقاف بقية الدفعات لحماية حصة المزود اليومية.'});
-        break;
-      } else if(data?.success && !data?.skipped) {
-        totalInserted+=Number(data.inserted||0); totalUpdated+=Number(data.updated||0);
-        totalFixtures+=Number(data.fixtures_ready||0); completed++;
-      } else if(data?.skipped) {
-        failures.push({sport,error:data.reason||'تم تجاوز الدفعة'});
-      } else {
-        failures.push({sport,error:data?.error||'لم تكتمل الدفعة'});
-      }
-    }
-    const message='اكتمل جلب '+completed+' من '+supportedSports.length+' رياضة؛ '+number(totalFixtures)+' مباراة، '+number(totalInserted)+' جديدة و'+number(totalUpdated)+' محدثة.';
-    const detail=$('sportsImportMessage');
-    if(detail)detail.textContent=message+(failures.length?' تعذرت '+failures.length+' دفعات: '+failures.slice(0,5).map(x=>x.sport+': '+x.error).join(' | '):'');
-    notify(failures.length?'اكتملت بعض دفعات الاستيراد مع وجود أخطاء.':'اكتمل استيراد جميع دفعات الرياضات.');
+    const {data,error}=await supabase.functions.invoke('sportscore-import',{body:{}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||data?.errors?.[0]?.error||'لم يكتمل الاستيراد');
+    if(message)message.textContent='المصدر: SportScore | الرياضات: كرة القدم، كرة السلة، الكريكيت، التنس | المباريات: '+number(data.fixtures_ready)+' | جديدة: '+number(data.inserted)+' | محدثة: '+number(data.updated)+(data.errors?.length?' | ملاحظات: '+data.errors.slice(0,3).map(x=>x.error||x.message).join('؛ '):'');
+    notify('اكتمل استيراد بيانات SportScore.');
     await loadSportsDashboard();
   } catch(error) {
-    const detail=$('sportsImportMessage');
-    if(detail)detail.textContent='توقف الاستيراد: '+(error.message||'خطأ غير معروف');
-    notify('توقف استيراد المباريات.');
+    if(message)message.textContent='تعذر استيراد SportScore: '+(error.message||'خطأ غير معروف');
+    notify('فشل استيراد SportScore.');
   } finally {
     button.disabled=false;
     button.textContent=original;
