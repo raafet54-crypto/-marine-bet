@@ -131,4 +131,5 @@ Implementation should use:
 - A rollback-only integration test exercised pool creation, joining, prediction submission, match scoring and repeated scoring without duplicate points.
 - A rollback-only test confirmed the price-history trigger records both initial and changed selection prices.
 - The existing security advisor still reports four pre-existing warnings on unrelated public admin/game-wallet functions and one mutable search-path warning on an existing casino helper. No new warning was reported for the added private-schema functions.
-- Frontend screens are not wired to the new prediction-pool RPCs yet. The migration and integration plan are committed on this feature branch; the production database has the additive migration, but the GitHub Pages frontend has not changed.
+- Added `pools.html`, `pools.css` and `pools.js` on this feature branch, with create/join pool, invitation-code, match prediction and standings flows. Added a navigation entry from the sports homepage.
+- The frontend change is not deployed to GitHub Pages yet because it remains on the feature branch. Browser-level tests and a live authenticated UI walkthrough are still required.
