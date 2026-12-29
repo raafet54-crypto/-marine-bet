@@ -176,17 +176,24 @@ async function importSportsApiFixtures() {
   const original = button.textContent;
   const message = $('sportsImportMessage');
   button.textContent = 'جارٍ جلب مباريات SportScore...';
-  if(message)message.textContent='يتم جلب كرة القدم وكرة السلة والكريكيت والتنس فقط.';
   try {
-    const {data,error}=await supabase.functions.invoke('sportscore-import',{body:{}});
-    if(error)throw error;
-    if(!data?.success)throw new Error(data?.error||data?.errors?.[0]?.error||'لم يكتمل الاستيراد');
-    if(message)message.textContent='المصدر: SportScore | الرياضات: كرة القدم، كرة السلة، الكريكيت، التنس | المباريات: '+number(data.fixtures_ready)+' | جديدة: '+number(data.inserted)+' | محدثة: '+number(data.updated)+(data.errors?.length?' | ملاحظات: '+data.errors.slice(0,3).map(x=>x.error||x.message).join('؛ '):'');
-    notify('اكتمل استيراد بيانات SportScore.');
+    if(message)message.textContent='المرحلة 1/2: طلب بيانات الرياضات الأربع من SportScore.';
+    const queued=await supabase.functions.invoke('sportscore-import',{body:{phase:'enqueue'}});
+    if(queued.error)throw queued.error;
+    if(!queued.data?.success||!Array.isArray(queued.data.requests)||queued.data.requests.length!==8)throw new Error('لم يتم تجهيز طلبات الرياضات الأربع بشكل صحيح.');
+    if(message)message.textContent='تم إرسال 8 طلبات آمنة. جارٍ انتظار استجابات المزود قبل حفظ البيانات...';
+    await new Promise(resolve=>setTimeout(resolve,10000));
+    if(message)message.textContent='المرحلة 2/2: التحقق من الاستجابات وحفظ المباريات والفرق.';
+    const processed=await supabase.functions.invoke('sportscore-import',{body:{phase:'process',requests:queued.data.requests}});
+    if(processed.error)throw processed.error;
+    const data=processed.data;
+    if(!data?.success||data.status!=='success')throw new Error((data?.errors||[]).map(x=>x.error).join('؛ ')||data?.error||'لم يكتمل الاستيراد بنجاح.');
+    if(message)message.textContent='نجح الاستيراد من SportScore: '+number(data.events_received)+' مباراة مستلمة، '+number(data.inserted)+' جديدة، '+number(data.updated)+' محدثة. الرياضات: كرة القدم، كرة السلة، الكريكيت، التنس.';
+    notify('نجح استيراد مباريات SportScore.');
     await loadSportsDashboard();
   } catch(error) {
     if(message)message.textContent='تعذر استيراد SportScore: '+(error.message||'خطأ غير معروف');
-    notify('فشل استيراد SportScore.');
+    notify('لم يكتمل استيراد SportScore؛ لم نعرض نجاحاً غير مؤكد.');
   } finally {
     button.disabled=false;
     button.textContent=original;
