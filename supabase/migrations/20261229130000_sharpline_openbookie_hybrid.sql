@@ -104,21 +104,33 @@ alter table public.prediction_pool_audit enable row level security;
 revoke all on public.prediction_pools,public.prediction_pool_members,public.match_predictions,public.prediction_points,public.prediction_pool_audit from anon,authenticated;
 grant select on public.prediction_pools,public.prediction_pool_members,public.match_predictions,public.prediction_points to authenticated;
 
+-- SECURITY DEFINER helpers avoid recursive RLS joins between pools and members.
+create or replace function private.is_pool_member(p_pool_id uuid,p_user_id uuid)
+returns boolean language sql stable security definer set search_path=''
+as $$ select exists(select 1 from public.prediction_pool_members pm where pm.pool_id=p_pool_id and pm.user_id=p_user_id); $$;
+create or replace function private.is_pool_owner(p_pool_id uuid,p_user_id uuid)
+returns boolean language sql stable security definer set search_path=''
+as $$ select exists(select 1 from public.prediction_pools p where p.id=p_pool_id and p.owner_id=p_user_id); $$;
+revoke all on function private.is_pool_member(uuid,uuid),private.is_pool_owner(uuid,uuid) from public,anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_pool_member(uuid,uuid),private.is_pool_owner(uuid,uuid) to authenticated;
+
 drop policy if exists prediction_pools_read on public.prediction_pools;
 create policy prediction_pools_read on public.prediction_pools for select to authenticated
-using(visibility='public' or owner_id=(select auth.uid()) or exists(select 1 from public.prediction_pool_members pm where pm.pool_id=id and pm.user_id=(select auth.uid())));
+using(visibility='public' or owner_id=(select auth.uid()) or private.is_pool_member(id,(select auth.uid())));
 drop policy if exists prediction_pool_members_read on public.prediction_pool_members;
 create policy prediction_pool_members_read on public.prediction_pool_members for select to authenticated
-using(user_id=(select auth.uid()) or exists(select 1 from public.prediction_pools p where p.id=pool_id and p.owner_id=(select auth.uid())) or exists(select 1 from public.prediction_pool_members x where x.pool_id=pool_id and x.user_id=(select auth.uid())));
+using(user_id=(select auth.uid()) or private.is_pool_owner(pool_id,(select auth.uid())) or private.is_pool_member(pool_id,(select auth.uid())));
 drop policy if exists match_predictions_read on public.match_predictions;
 create policy match_predictions_read on public.match_predictions for select to authenticated
-using(user_id=(select auth.uid()) or exists(select 1 from public.prediction_pools p where p.id=pool_id and p.owner_id=(select auth.uid())) or exists(select 1 from public.prediction_pool_members pm join public.matches m on m.id=match_id where pm.pool_id=pool_id and pm.user_id=(select auth.uid()) and m.status='finished'));
+using(user_id=(select auth.uid()) or private.is_pool_owner(pool_id,(select auth.uid())) or
+ (private.is_pool_member(pool_id,(select auth.uid())) and exists(select 1 from public.matches m where m.id=match_predictions.match_id and m.status='finished')));
 drop policy if exists prediction_points_read on public.prediction_points;
 create policy prediction_points_read on public.prediction_points for select to authenticated
-using(exists(select 1 from public.prediction_pool_members pm where pm.pool_id=pool_id and pm.user_id=(select auth.uid())) or exists(select 1 from public.prediction_pools p where p.id=pool_id and p.owner_id=(select auth.uid())));
+using(private.is_pool_member(pool_id,(select auth.uid())) or private.is_pool_owner(pool_id,(select auth.uid())));
 drop policy if exists prediction_pool_audit_owner_read on public.prediction_pool_audit;
 create policy prediction_pool_audit_owner_read on public.prediction_pool_audit for select to authenticated
-using(exists(select 1 from public.prediction_pools p where p.id=pool_id and p.owner_id=(select auth.uid())));
+using(private.is_pool_owner(pool_id,(select auth.uid())));
 
 create or replace function private.create_prediction_pool(p_title text,p_description text default null,p_competition text default null,p_visibility text default 'private',p_lock_at timestamptz default null)
 returns uuid language plpgsql security definer set search_path=''
