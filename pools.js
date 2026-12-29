@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const supabase=createClient('https://gujmjxiadqqybrvreqzn.supabase.co','sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxiw');
+const supabase=createClient('https://gujmjxiadqqybrvreqzn.supabase.co','sb_publishable_wMU2ivuuxmTQN-H1M0xttw_briAWxix');
 const $=id=>document.getElementById(id);
 let user=null,profile=null,selectedPool=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
