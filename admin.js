@@ -185,6 +185,14 @@ async function importSportsApiFixtures() {
         let detail=error.message||'فشل الطلب';
         try { if(error.context?.json){const payload=await error.context.json();detail=payload?.error||detail;} } catch {}
         failures.push({sport,error:detail});
+        if (error.context?.status === 429 || /429|daily quota|rate limit/i.test(detail)) {
+          failures.push({sport:'—',error:'تم إيقاف بقية الدفعات لحماية حصة المزود اليومية.'});
+          break;
+        }
+      } else if(data?.quota_exceeded || /429|daily quota|rate limit/i.test(data?.error||'')) {
+        failures.push({sport,error:data.error||'تجاوز حد الطلبات اليومي'});
+        failures.push({sport:'—',error:'تم إيقاف بقية الدفعات لحماية حصة المزود اليومية.'});
+        break;
       } else if(data?.success && !data?.skipped) {
         totalInserted+=Number(data.inserted||0); totalUpdated+=Number(data.updated||0);
         totalFixtures+=Number(data.fixtures_ready||0); completed++;
