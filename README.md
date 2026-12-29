@@ -15,6 +15,7 @@
 - الواجهة الثابتة منشورة عبر GitHub Pages.
 - Supabase Auth وقاعدة البيانات وRLS وEdge Functions للحسابات والإدارة.
 - صفحة الرياضة: `index.html` و`app.js`.
+- صفحة المسابقات والتوقعات: `pools.html` (مسابقات خاصة/عامة، توقع النتائج والترتيب بالنقاط)
 - صفحة الكازينو: `casino.html` و`casino.js` و`casino.css`.
 - تكامل DemoSlot عبر Edge Function `demoslot-catalog`.
 - تكامل FreeDemo.Games معلّق بانتظار موافقة الناشر والحصول على Publisher Token وإعداد Domain Whitelist؛ لا يوجد حالياً تشغيل فعّال أو ربط بمحفظة MARINE BET.
@@ -33,6 +34,13 @@
 - الكازينو: `casino.html`
 - تسجيل الدخول: `login.html`
 - لوحة الإدارة: `admin.html`
+- مسابقات التوقعات: `pools.html`
 
 ## ملاحظة
 الواجهة الحالية ليست منصة مراهنات مالية ولا يجوز وصف بيانات الأسواق أو المعاملات التجريبية بأنها أسعار حقيقية.
+
+## تحديث التكامل الرياضي
+- Sharpline مرجع لبنية الرياضة والأسواق والاختيارات وسجل تغير الأسعار غير القابل للتعديل.
+- OpenBookie مرجع لمسابقات التوقعات والأعضاء وتوقع نتائج المباريات والنقاط والترتيب.
+- تفاصيل التصميم والقيود والاختبارات في `docs/SHARPLINE_OPENBOOKIE_INTEGRATION.md`.
+- Migrations: `supabase/migrations/20261229130000_sharpline_openbookie_hybrid.sql`, `20261229140000_wallet_double_entry_ledger.sql`, `20261229141000_wallet_zero_balance_accounts.sql`, `20261229142000_wallet_ledger_historical_backfill.sql`.
