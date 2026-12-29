@@ -22,7 +22,9 @@ async function loadWallet(){
    if(error)throw error;
    currentBalance=Number(data?.demo_credits||0);
     const syncBtn=document.getElementById('syncAllSportsBtn');
+    const historyBtn=document.getElementById('syncHistoryBtn');
     if(syncBtn)syncBtn.hidden=!(data?.role==='admin'&&data?.is_active===true);
+    if(historyBtn)historyBtn.hidden=!(data?.role==='admin'&&data?.is_active===true);
     if(data?.role==='admin'&&data?.is_active===true&&!autoSyncStarted){autoSyncStarted=true;syncAllSports();}
    if(status)status.innerHTML='الرصيد الافتراضي: <b>'+currentBalance.toLocaleString('en-US')+'</b> نقطة';
   }
@@ -263,6 +265,21 @@ document.getElementById('stake')?.addEventListener('input',renderSlip);
 supabase.auth.onAuthStateChange(()=>{loadWallet();});
 document.getElementById('refreshMatches')?.addEventListener('click',loadMatches);
 document.getElementById('syncAllSportsBtn')?.addEventListener('click',syncAllSports);
+document.getElementById('syncHistoryBtn')?.addEventListener('click',syncHistoricalResults);
+async function syncHistoricalResults(){
+ const btn=document.getElementById('syncHistoryBtn'),status=document.getElementById('syncAllSportsStatus');
+ if(!currentUser||!btn)return;
+ btn.disabled=true;btn.textContent='جارٍ استيراد النتائج...';
+ if(status)status.textContent='يتم جلب نتائج سابقة موثقة من SportsAPI Pro (دفعة محدودة لتجنب تجاوز الحصة).';
+ try{
+  const {data,error}=await supabase.functions.invoke('sportsapipro-history-import',{body:{team_limit:20,sport:activeSport==='all'?undefined:activeSport}});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.errors?.[0]?.error||data?.error||'فشل الاستيراد');
+  if(status)status.textContent='اكتمل الاستيراد: '+data.historical_inserted+' نتيجة جديدة، '+data.historical_updated+' تحديث، '+data.teams_processed+' فريقاً. أعد تحميل المباريات لإعادة احتساب الاحتمالات.';
+  await loadMatches(true);
+ }catch(error){console.error('Historical import failed:',error);if(status)status.textContent='تعذر استيراد النتائج: '+(error?.message||'خطأ اتصال');}
+ finally{btn.disabled=false;btn.textContent='استيراد النتائج التاريخية';}
+}
 document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{activeDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderMatches();}));
 document.getElementById('favoritesToggle')?.addEventListener('click',e=>{favoritesOnly=!favoritesOnly;e.currentTarget.setAttribute('aria-expanded',String(favoritesOnly));e.currentTarget.textContent=favoritesOnly?'عرض الكل':'⌄';renderMatches();});
 renderSlip();loadWallet();loadMatches();
