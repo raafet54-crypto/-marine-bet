@@ -240,26 +240,23 @@ async function syncAllSports(){
  if(syncInProgress)return;
  syncInProgress=true;
  const btn=document.getElementById('syncAllSportsBtn'),status=document.getElementById('syncAllSportsStatus');
- if(!btn)return;
- btn.disabled=true;btn.textContent='جارٍ جلب المباريات...';
- if(status)status.textContent='جارٍ تحديث جميع الرياضات المدعومة...';
+ if(btn){btn.disabled=true;btn.textContent='جارٍ تحديث SportScore...';}
+ if(status)status.textContent='تحديث كرة القدم وكرة السلة والكريكيت والتنس من SportScore...';
  try{
-  const {data,error}=await supabase.functions.invoke('sportsapipro-import-all-sports',{body:{days:2}});
+  const {data,error}=await supabase.functions.invoke('sportscore-import',{body:{}});
   if(error)throw error;
-  if(data?.skipped){
-   if(status)status.textContent='تم تجاوز التحديث: توجد مزامنة حديثة. رقم العملية '+(data.run_id||'—');
-  }else{
-   if(status)status.textContent='تم جلب '+Number(data?.fixtures_ready||0)+' مباراة من '+Number(data?.sports_requested||0)+' رياضة. '+(data?.errors?.length?'بعض المصادر لم تستجب.':'');
-   await loadMatches(true);
-  }
+  if(!data?.success)throw new Error(data?.error||'فشل تحديث SportScore');
+  if(status)status.textContent='SportScore: '+Number(data.fixtures_ready||0)+' مباراة؛ '+Number(data.inserted||0)+' جديدة و'+Number(data.updated||0)+' محدثة.';
+  await loadMatches(true);
  }catch(error){
-  console.error('Multi-sport sync failed:',error);
-  if(status)status.textContent='تعذر تحديث المباريات: '+(error?.message||'خطأ اتصال');
+  console.error('SportScore sync failed:',error);
+  if(status)status.textContent='تعذر تحديث SportScore: '+(error?.message||'خطأ اتصال');
  }finally{
   syncInProgress=false;
-  btn.disabled=false;btn.textContent='تحديث جميع الرياضات';
+  if(btn){btn.disabled=false;btn.textContent='تحديث مباريات SportScore';}
  }
 }
+
 document.getElementById('simulateBtn').addEventListener('click',placeDemoBet);
 document.getElementById('stake')?.addEventListener('input',renderSlip);
 supabase.auth.onAuthStateChange(()=>{loadWallet();});
