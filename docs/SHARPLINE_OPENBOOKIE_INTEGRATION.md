@@ -132,4 +132,8 @@ Implementation should use:
 - A rollback-only test confirmed the price-history trigger records both initial and changed selection prices.
 - The existing security advisor still reports four pre-existing warnings on unrelated public admin/game-wallet functions and one mutable search-path warning on an existing casino helper. No new warning was reported for the added private-schema functions.
 - Added `pools.html`, `pools.css` and `pools.js` on this feature branch, with create/join pool, invitation-code, match prediction and standings flows. Added a navigation entry from the sports homepage.
-- The frontend change is not deployed to GitHub Pages yet because it remains on the feature branch. Browser-level tests and a live authenticated UI walkthrough are still required.
+- The public-pool join flow was added; authenticated RLS/RPC integration passed in a rollback-only SQL test using a public pool and a future fixture.
+- Added a double-entry wallet ledger with player wallet accounts, a virtual issuance counter-account, append-only transactions/entries, RLS read scoping and a balance view.
+- Imported existing `wallet_transactions` into the ledger and reconciled only the residual as opening balance. Existing `profiles.demo_credits` values were not changed.
+- Verified all 5 current profiles have ledger accounts, 0 balance mismatches, and all 7 imported ledger transactions balance to zero. A rollback-only balance-change test also passed.
+- The frontend is still on the feature branch until the pull request is merged. A full graphical browser walkthrough is not available in this execution, so the UI was checked through schema/RPC and RLS integration rather than claiming a visual browser test.
